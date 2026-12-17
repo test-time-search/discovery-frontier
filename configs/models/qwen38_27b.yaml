@@ -1,0 +1,7 @@
+schema_version: tt_model_profile_v1
+model_id: qwen38_27b
+hub_repo_id: Qwen/Qwen3.8-27B
+local_artifact_name: Qwen3.8-27B-text-1d4bf0f2
+model_script_path: scripts/models/qwen38-27B.sh
+renderer_style: qwen38_xhigh
+support_tier: official

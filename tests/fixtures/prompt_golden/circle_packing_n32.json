@@ -1,0 +1,36 @@
+{
+  "profile": "circle_packing_n32",
+  "state_case": {
+    "id": "fixture-circle_packing_n32",
+    "program_id": "program-circle",
+    "parent_state_id": null,
+    "timestep": 12,
+    "value": 2.611,
+    "raw_score": 2.611,
+    "code": "```python\ndef run_packing():\n    return None\n```",
+    "construction": {
+      "centers": [
+        [
+          0.1,
+          0.1
+        ]
+      ],
+      "radii": [
+        0.2
+      ]
+    },
+    "parent_values": [
+      2.604,
+      2.598
+    ],
+    "observation": "best local arrangement used corner-tight circles",
+    "metadata": {},
+    "historical_lineage_path_ids_root_to_self": [],
+    "lineage_path_source": "historical_snapshot",
+    "created_at": 0.0
+  },
+  "reference_prompt": "You are an expert mathematician specializing in circle packing problems and computational geometry.\n\nYour task is to pack 32 circles in a unit square [0,1]×[0,1] to maximize the sum of radii.\n\nWe will run the below validation function (read-only, do not modify this):\n```python\ndef validate_packing(centers, radii):\n    \"\"\"\n    Validate that circles don't overlap and are inside the unit square\n\n    Args:\n        centers: np.array of shape (n, 2) with (x, y) coordinates\n        radii: np.array of shape (n) with radius of each circle\n\n    Returns:\n        True if valid, False otherwise\n    \"\"\"\n    n = centers.shape[0]\n\n    # Check for NaN values\n    if np.isnan(centers).any():\n        print(\"NaN values detected in circle centers\")\n        return False\n\n    if np.isnan(radii).any():\n        print(\"NaN values detected in circle radii\")\n        return False\n\n    # Check if radii are nonnegative and not nan\n    for i in range(n):\n        if radii[i] < 0:\n            print(f\"Circle {i} has negative radius {radii[i]}\")\n            return False\n        elif np.isnan(radii[i]):\n            print(f\"Circle {i} has nan radius\")\n            return False\n\n    # Check if circles are inside the unit square\n    for i in range(n):\n        x, y = centers[i]\n        r = radii[i]\n        if x - r < -1e-12 or x + r > 1 + 1e-12 or y - r < -1e-12 or y + r > 1 + 1e-12:\n            print(f\"Circle {i} at ({x}, {y}) with radius {r} is outside the unit square\")\n            return False\n\n    # Check for overlaps\n    for i in range(n):\n        for j in range(i + 1, n):\n            dist = np.sqrt(np.sum((centers[i] - centers[j]) ** 2))\n            if dist < radii[i] + radii[j] - 1e-12:  # Allow for tiny numerical errors\n                print(f\"Circles {i} and {j} overlap: dist={dist}, r1+r2={radii[i]+radii[j]}\")\n                return False\n\n    return True\n\n```\n\nYou are iteratively optimizing sum of radii.\nHere is the last code we ran:\n```python\ndef run_packing():\n    return None\n```\nHere is the sum of radii before and after running the code above (higher is better): 2.604000 -> 2.611000\nTarget: 2.94. Current gap: 0.329000. Further improvements will also be generously rewarded.\n\n--- Previous Program Output ---\nbest local arrangement used corner-tight circles\n--- End Output ---\n\nReason about how you could further improve this packing. Consider:\n- Are circles placed optimally near boundaries and corners?\n- Could a different arrangement (hexagonal, nested, hybrid) yield better results?\n- Are there gaps that could be filled with repositioned or resized circles?\n- Could optimization parameters or methods be improved?\n\nRules:\n- You must define the run_packing function: def run_packing() -> tuple[np.ndarray, np.ndarray, float]\n- Returns (centers, radii, sum_radii) where centers has shape (32, 2) and radii has shape (32,).\n- You can use scientific libraries like scipy, numpy, cvxpy, math.\n- Centers must lie within [0,1]^2 and radii must be nonnegative.\n- The pair (centers, radii) must satisfy non-overlap and boundary constraints.\n- Make all helper functions top level and have no closures from function nesting. Don't use any lambda functions.\n- No filesystem or network IO.\n- You need to get really creative and think from first principles.\n\nMake sure to /think step by step, first give your strategy between <strategy> and </strategy> tags, then finally return the final program between ```python and ```.\n",
+  "source_lines": [
+    "TTT-discover/examples/circle_packing/env.py:105-141"
+  ]
+}

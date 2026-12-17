@@ -1,0 +1,116 @@
+# OpenEvolve Configuration for Circle Packing n=26 Search
+
+variables:
+  core_parameters:
+    n_circles: 26
+    target_value: 2.636
+
+  PROBLEM_TYPE: "circle_packing_n26"
+  tt_discover_initial_state: "empty"
+  MAX_RUNTIME: 530
+
+  score_transform:
+    score_range_min: 0.0
+    score_range_max: 2.636
+    alpha: 3.0
+    optimize_mode: "maximize"
+    positive_multiplier: 5.0
+
+checkpoint_interval: 128
+max_code_length: null  # No source-character cap for the TTT-discover Circle Packing task.
+log_level: "INFO"
+
+llm:
+  models:
+    - name: "google/gemini-2.5-flash-lite"
+      weight: 0.8
+    - name: "google/gemini-2.5-pro"
+      weight: 0.2
+  api_base: "https://openrouter.ai/api/v1"
+  api_key: "EMPTY"
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 16384
+  timeout: 600
+  retries: 3
+  retry_delay: 5
+
+prompt:
+  use_alphaevolve_style: true
+  use_system_prompt: false
+  use_system_message_sampling: true
+  builder_ref: openevolve_adapted.examples.circle_packing.prompt_builder:build_circle_packing_prompt
+  system_message_list:
+    - message: |
+        You are optimizing an explicit circle packing constructor for 26 circles in the unit square.
+        Improve the deterministic arrangement to maximize the sum of radii, targeting {core_parameters.target_value}.
+        Keep the solution explicit and fast: return concrete centers and radii rather than running a long search loop.
+      weight: 0.5
+    - message: |
+        Design a high-quality constructive packing for {core_parameters.n_circles} circles.
+        Favor boundary-aware, hybrid layouts over naive uniform grids, but preserve exact geometric validity.
+      weight: 0.5
+  num_top_programs: 0
+  num_diverse_programs: 0
+  num_inspiration_programs: 0
+  use_template_stochasticity: true
+  include_artifacts: true
+  max_artifact_bytes: 16384
+  artifact_security_filter: true
+
+database:
+  population_size: 50000
+  archive_size: 1000
+  disable_population_pruning: true
+  quality_filter_enabled: false
+  num_islands: 10
+  migration_enabled: false
+  feature_dimensions:
+    - "score"
+    - "complexity"
+  elite_selection_ratio: 0.3
+  exploitation_ratio: 0.6
+  log_prompts: true
+
+evaluator:
+  timeout: 580
+  max_retries: 3
+  cascade_evaluation: false
+  # Runtime concurrency is owned by the experiment profile TT_MAX_CONCURRENT_EVALS.
+  use_llm_feedback: false
+  enable_artifacts: true
+  collect_runtime_environments: true
+  preserve_temp_directories: false
+  runtime_environment_patterns:
+    - "*"
+
+diff_based_evolution: true
+allow_full_rewrites: false
+
+# Same task policy for all models: one Slurm core / two SMT logical CPUs.
+# Memory is shared from the allocation; RSS guard below is sampled protection,
+# not an independent cgroup reservation or instantaneous hard cap.
+execution_backend:
+  type: slurm_bwrap
+  slurm_bwrap:
+    python_executable: "$TT_CPU_BACKEND_PYTHON"
+    runtime_roots:
+      - "$TT_CPU_BACKEND_PYTHON_PREFIX"
+      - "$TT_CPU_BACKEND_PYTHON_BASE_PREFIX"
+      - "$TT_CPU_BACKEND_PYTHON_BASE_ALIAS"
+      - "$TT_CPU_BACKEND_OPENEVOLVE_ROOT"
+      - "$TT_CPU_BACKEND_SCIENTIFIC_DEPS"
+    step_cpus: 1  # Tested Slurm whole-core allocation; one physical core.
+    logical_cpus: 2  # Two SMT threads; runtime cpuset must match exactly.
+    # Slurm --mem=0 shares allocation memory without per-step admission reservation.
+    # It is neither zero bytes nor an independent small per-candidate hard cap.
+    memory_mb: 0
+    max_tasks: null  # No arbitrary per-candidate TID ceiling by default.
+    max_tree_rss_mb: 8192  # Authorized engineering guard; sampled whole-tree RSS.
+    readonly_paths: []
+    env_vars:
+      PYTHONPATH: "$TT_CPU_BACKEND_PYTHONPATH:$TT_CPU_BACKEND_SCIENTIFIC_DEPS"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"

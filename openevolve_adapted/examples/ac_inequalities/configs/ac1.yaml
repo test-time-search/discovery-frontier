@@ -1,0 +1,150 @@
+
+# This config works with the modular initial_program_modular.py
+
+# Problem Configuration Variables (will be substituted in prompts)
+variables:
+  core_parameters:
+    target_value: 1.5030
+    domain: "[-1/4, 1/4]"
+
+  PROBLEM_TYPE: "first_autocorrelation_inequality"
+
+  MAX_RUNTIME: 1000          # Search budget advertised in the prompt (seconds)
+  # TTT-discover discover_ac eval_timeout=1100, plus 5s at remote dispatch.
+  EXECUTION_TIMEOUT: 1105    # Actual candidate process deadline (seconds)
+
+  # Score transformation configuration for RL training (MINIMIZATION problem)
+  score_transform:
+    score_range_min: 1.5      # Best achievable C1 value (SOTA target)
+    score_range_max: 1.53      # Worst baseline C1 value (initial ~1.52)
+    alpha: 1.0                # Linear scaling (reciprocal already provides non-linearity)
+    optimize_mode: "minimize" # MINIMIZATION: uses reciprocal transformation (-C1)
+    positive_multiplier: 3.0  # Scale to [0, 3] reward range for RL
+
+# Same task policy for all models: one Slurm core / two SMT logical CPUs.
+# Memory is shared from the allocation; RSS guard below is sampled protection,
+# not an independent cgroup reservation or instantaneous hard cap.
+execution_backend:
+  type: slurm_bwrap
+  slurm_bwrap:
+    python_executable: "$TT_CPU_BACKEND_PYTHON"
+    runtime_roots:
+      - "$TT_CPU_BACKEND_PYTHON_PREFIX"
+      - "$TT_CPU_BACKEND_PYTHON_BASE_PREFIX"
+      - "$TT_CPU_BACKEND_PYTHON_BASE_ALIAS"
+      - "$TT_CPU_BACKEND_OPENEVOLVE_ROOT"
+      - "$TT_CPU_BACKEND_SCIENTIFIC_DEPS"
+    step_cpus: 1  # Tested Slurm whole-core allocation; one physical core.
+    logical_cpus: 2  # Two SMT threads; runtime cpuset must match exactly.
+    # Slurm --mem=0 shares allocation memory without per-step admission reservation.
+    # It is neither zero bytes nor an independent small per-candidate hard cap.
+    memory_mb: 0
+    max_tasks: null  # No arbitrary per-candidate TID ceiling by default.
+    max_tree_rss_mb: 8192  # Authorized engineering guard; sampled whole-tree RSS.
+    readonly_paths: []
+    env_vars:
+      PYTHONPATH: "$TT_CPU_BACKEND_PYTHONPATH:$TT_CPU_BACKEND_SCIENTIFIC_DEPS"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      NUMEXPR_NUM_THREADS: "2"
+
+# General evolution 
+checkpoint_interval: 10
+max_code_length: null  # No source-character cap for the TTT-discover AC task.
+log_level: "INFO"
+
+# LLM configuration
+llm:
+  models:
+    - name: "google/gemini-2.5-flash-lite"
+      weight: 0.8
+    - name: "google/gemini-2.5-pro"
+      weight: 0.2
+  api_base: "https://openrouter.ai/api/v1"
+  api_key: "EMPTY"  # No auth for local vllm server
+
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 16384
+  timeout: 600
+  retries: 3
+  retry_delay: 5
+
+# Prompt configuration
+prompt:
+  use_alphaevolve_style: true
+  use_system_prompt: false
+  use_system_message_sampling: true
+  builder_ref: openevolve_adapted.examples.ac_inequalities.prompt_builder:build_ac1_prompt
+
+  system_message_list:
+      - message: |
+          You are an expert mathematician and computational scientist specializing in harmonic analysis and extremal problems, specifically the first autocorrelation inequality.
+
+          Your task is to generate the sequence of non-negative heights of a step function on the domain {core_parameters.domain}, minimizing the following evaluation function:
+
+          evaluate_sequence_1(sequence: list[float]) computes the verified C1 score:
+            sequence = [max(0.0, x) for x in sequence]
+            n = len(sequence)
+            b_sequence = np.convolve(sequence, sequence)
+            max_b = max(b_sequence)
+            sum_a = np.sum(sequence)
+            return float(2 * n * max_b / (sum_a**2))
+
+          You don't have to change the evaluation function in the program, it would be provided in the evaluation environment that you cannot modify.
+
+          Your task is to implement the search entrypoint below:
+
+          def propose_candidate(seed=42, budget_s={MAX_RUNTIME}, **kwargs):
+
+          `propose_candidate(...)` must return only the best sequence it found.
+          It will have {MAX_RUNTIME} seconds to run, and after that it has to have returned the best sequence.
+          If after {MAX_RUNTIME} seconds it has not returned anything, it will be terminated with negative infinity points.
+          All numbers in your sequence have to be positive or zero. You may code up any search method you want.
+
+          Feel free to change parameters like the length of the sequence, or any other parameters you deem necessary to improve performance.
+        weight: 1.0
+
+
+  num_top_programs: 0
+  num_diverse_programs: 0
+  num_inspiration_programs: 0
+  use_template_stochasticity: true
+  include_artifacts: true
+  max_artifact_bytes: 16384
+  artifact_security_filter: true
+# Population/archive defaults (harmless for small tests)
+database:
+  population_size: 50000
+  archive_size: 1000
+  disable_population_pruning: true
+  quality_filter_enabled: false
+  num_islands: 10
+  migration_enabled: false
+  feature_dimensions:
+    - "score"
+    - "complexity"
+  elite_selection_ratio: 0.3
+  exploitation_ratio: 0.6
+  log_prompts: true
+
+# Evaluation settings
+evaluator:
+  # Local outer watchdog: process deadline + the existing 100s cleanup margin.
+  # This must not fire before the candidate's own timeout and closure handling.
+  timeout: 1205
+  max_retries: 3
+  cascade_evaluation: false
+  # Runtime concurrency is owned by the experiment profile TT_MAX_CONCURRENT_EVALS.
+  use_llm_feedback: false
+  enable_artifacts: true
+  
+  # Runtime environment collection
+  collect_runtime_environments: true
+  preserve_temp_directories: false
+  runtime_environment_patterns:
+    - "*"
+# Evolution settings
+diff_based_evolution: true
+allow_full_rewrites: false

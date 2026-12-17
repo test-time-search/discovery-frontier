@@ -1,0 +1,27 @@
+{
+  "profile": "pancreas",
+  "state_case": {
+    "id": "fixture-pancreas",
+    "program_id": "program-pancreas",
+    "parent_state_id": null,
+    "timestep": 4,
+    "value": -0.2316,
+    "raw_score": 0.2316,
+    "code": "```python\ndef magic_denoise(X, **kwargs):\n    import numpy as np\n    return np.sqrt(X)\n```",
+    "construction": null,
+    "parent_values": [
+      -0.2341,
+      -0.238
+    ],
+    "observation": "current pancreas baseline: MSE=0.231600, Poisson=0.037000",
+    "metadata": {},
+    "historical_lineage_path_ids_root_to_self": [],
+    "lineage_path_source": "historical_snapshot",
+    "created_at": 0.0
+  },
+  "reference_prompt": "You are an expert in computational biology and single-cell RNA-seq analysis.\nYour task is to develop a denoising algorithm for scRNA-seq count data. You are experienced in\ncompuational biology libraries and tools and are familiar with problems in denoising in the single-cell field.\n\n## Problem\n\nSingle-cell RNA-seq data is noisy due to technical dropout and low capture efficiency.\nGiven noisy count data, predict the true expression levels.\n\nYour prediction is evaluated against held-out molecules using two metrics:\n1. **MSE** - Mean Squared Error in log-normalized space\n2. **Poisson Loss** - Poisson negative log-likelihood\n\nYou need to implement a novel denoising algorithm that outperforms the current state-of-the-art without overfitting.\n\n## Data Format\n\n- Input `X`: numpy array of shape (n_cells, n_genes) - **raw count data**\n- Output: numpy array of same shape - your denoised counts\n\n## Evaluation\n\nYour output is evaluated using these exact functions:\n\n```python\ndef evaluate_mse(test_data, denoised):\n    test_X = scprep.utils.toarray(test_data).copy()\n    denoised_X = np.asarray(denoised).copy()\n\n    test_adata = anndata.AnnData(X=test_X)\n    denoised_adata = anndata.AnnData(X=denoised_X)\n\n    sc.pp.normalize_total(test_adata, target_sum=10000)\n    sc.pp.log1p(test_adata)\n    sc.pp.normalize_total(denoised_adata, target_sum=10000)\n    sc.pp.log1p(denoised_adata)\n\n    return sklearn.metrics.mean_squared_error(test_adata.X, denoised_adata.X)\n```\n\n```python\ndef evaluate_poisson(train_data, test_data, denoised):\n    test_X = scprep.utils.toarray(test_data)\n    denoised_X = np.asarray(denoised).copy()\n    \n    initial_sum = train_data.sum()\n    target_sum = test_X.sum()\n    denoised_scaled = denoised_X * target_sum / initial_sum\n    \n    return poisson_nll_loss(test_X, denoised_scaled)\n```\n\n## Scoring\n\n**Poisson is a HARD CONSTRAINT.** Your solution is REJECTED if `poisson_norm < 0.97`.\n- `poisson_norm = (0.257575 - poisson) / (0.257575 - 0.031739)`\n- MAGIC baseline achieves ≈0.97\n\n**Reward = MSE score only** (after passing Poisson constraint).\n\n## Budget & Resources\n\n- **Time budget**: 400s for your code to run. You should time your code and make sure it runs within the time budget.\n- **CPUs**: 2 available\n\n## Function Signature to return\n\n```python\ndef magic_denoise(X, **kwargs):\n    # kwargs may include: budget_s, random_state, knn, t, n_pca, solver, decay, knn_max, n_jobs\n    # You can add your own parameters too\n    # Your implementation\n    return denoised_X  # same shape as X\n```\n\n## Rules\n\n- Implement `magic_denoise(X, ...)` that returns denoised data\n- Use numpy, scipy, sklearn, graphtools, scprep, scanpy\n- Make all helper functions top level, no closures or lambdas\n- No filesystem or network IO\n\n## Key Insights from Benchmarks\n\n- NORMALIZATION ORDER MATTERS: Denoise raw/log counts first, then normalize. \"Reversed normalization order\" achieves Poisson ~0.98 vs ~0.55 for standard order.\n- Square root transform is variance-stabilizing for Poisson distributions\n- Poisson loss is highly affected by low non-zero values - push values < 1 toward zero\n- The original MAGIC with reversed normalization achieves best results\n\n\nHere is the current implementation:\n```python\ndef magic_denoise(X, **kwargs):\n    import numpy as np\n    return np.sqrt(X)\n```\n\nYou are iteratively improving the denoising algorithm.\nCurrent metrics (lower is better): MSE: 0.231600, Poisson: 0.037000\n\nReason about how you could improve this approach.\n\nWrite your improved `magic_denoise` function.",
+  "source_lines": [
+    "TTT-discover/examples/denoising/env.py:189-234",
+    "TTT-discover/examples/denoising/prompt.py:1-69"
+  ]
+}

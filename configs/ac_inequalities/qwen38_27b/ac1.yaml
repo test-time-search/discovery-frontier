@@ -1,0 +1,125 @@
+# Canonical AC1 config for the official Qwen3.8-27B base model.
+# This is the default official training profile and is validated through the
+# bridge preflight path before launch.
+
+# Experiment identity
+SAVE_PATH: $DISCOVERY_DATA_ROOT
+MODEL_ID: qwen38_27b
+TASK: ac_inequalities
+TASK_CONFIG_PATH: openevolve_adapted/examples/ac_inequalities/configs/ac1.yaml
+TT_CPU_POOL_CONFIG_PATH: configs/execution_backends/cpu_pools/qwen38_ac1.yaml
+# Reuse the existing independent scientific packages with the Bridge runtime.
+EXPERIMENT_SHORT_NAME: ac1
+NOTE: ""
+# Local run-level seed. TTT-discover's AC initial-state seed (12345) is fixed
+# in code; this aligns the outer experiment seed with the upstream prompt seed.
+SEED: 42
+INITIAL_PROGRAM_POSTFIX: "_ac1"
+
+# Runtime / logging
+IS_TRAINING: true
+REWARD_PROCESS_TYPE: task_reward
+WANDB_ENTITY: ""
+WANDB_PROJECT: discovery-frontier
+MEGATRON_TO_HF_MODE: bridge
+FORCE_DOWNLOAD: 0
+
+# TT renderer / context controls
+TT_CONTEXT_WINDOW: 65536
+TT_CONTEXT_BUFFER: 50
+TT_SAMPLING_PROFILE: qwen38_thinking
+
+# Topology
+ACTOR_NUM_NODES: 1
+PIPELINE_MODEL_PARALLEL_SIZE: 1
+EXPERT_MODEL_PARALLEL_SIZE: 1
+EXPERT_TENSOR_PARALLEL_SIZE: 1
+COLOCATE: true
+SEQUENCE_PARALLEL_ENABLED: true
+SLIME_PG_CPU_PER_BUNDLE: 1.0
+ACTOR_NUM_GPUS_PER_NODE: 8
+ROLLOUT_NUM_GPUS_PER_ENGINE: 4
+TT_SGLANG_MEM_FRACTION_STATIC: 0.85
+# GDN state cache / full-attention KV cache memory ratio.
+TT_SGLANG_MAMBA_FULL_MEMORY_RATIO: 0.3
+# Per-engine client multiplier; 8 GPUs / TP4 = 2 engines => global concurrency 256.
+TT_SGLANG_SERVER_CONCURRENCY: 128
+TENSOR_MODEL_PARALLEL_SIZE: 2
+CONTEXT_PARALLEL_SIZE: 1
+# Match the validated training backend policy; let TE select the kernel.
+ATTENTION_BACKEND: auto
+# Log-prob/entropy postprocessing chunk (tokens); <=0 disables chunking.
+TT_LOG_PROBS_CHUNK_SIZE: 2048
+
+# Dynamic packing (prompt + response tokens); null log-prob budget follows training.
+TT_TRAIN_MAX_TOKENS_PER_GPU: 2048
+TT_LOG_PROBS_MAX_TOKENS_PER_GPU: null
+# Activation recompute: full / selective / none.
+# For selective or none, set METHOD and NUM_LAYERS to null.
+TT_RECOMPUTE_GRANULARITY: full
+TT_RECOMPUTE_METHOD: uniform
+TT_RECOMPUTE_NUM_LAYERS: 1
+# SGLang request routing, independent of generation concurrency.
+TT_SGLANG_ROUTER_POLICY: round_robin
+
+# Training schedule / checkpointing
+NUM_ROLLOUT: 50
+NUM_STEPS_PER_ROLLOUT: 1
+SAVE_INTERVAL: 5
+SAVE_HF_PATH:
+
+# Optimizer
+TRAIN_OPTIMIZER: adam
+TRAIN_LR: 4e-5
+TRAIN_LR_DECAY_STYLE: constant
+TRAIN_WEIGHT_DECAY: 0.0
+TRAIN_ADAM_BETA1: 0.9
+TRAIN_ADAM_BETA2: 0.95
+TRAIN_ADAM_EPS: 1e-8
+
+# Rollout sampling
+TT_GROUPS_PER_BATCH: 8
+TT_GROUP_SIZE: 64
+TT_OVER_SAMPLING_BATCH_SIZE: 8
+ROLLOUT_TEMPERATURE: 1.0
+
+# Training policy
+TRAIN_ADVANTAGE_ESTIMATOR: grpo
+TRAIN_ENTROPY_COEF: "0.00"
+TRAIN_EPS_CLIP: 0.2
+TRAIN_EPS_CLIP_HIGH: 0.28
+TRAIN_ATTENTION_DROPOUT: 0.0
+TRAIN_HIDDEN_DROPOUT: 0.0
+
+# TT / policy controls
+TT_PHASE1_MAX_TOKENS: 40000
+ROLLOUT_MAX_RESPONSE_LEN: 65536
+# Enable execution evidence v2; false disables evidence, not model saving.
+TT_EVIDENCE_ENABLED: true
+TT_MAX_CONCURRENT_EVALS: 224
+EVAL_CPUS_PER_TASK: 2
+KL_COEF: 0.1
+
+# LoRA
+LORA_ENABLED: true
+LORA_DIM: 32
+LORA_ALPHA: 16
+LORA_DROPOUT: 0.0
+LORA_TARGET_MODULES:
+  - linear_qkv
+  - linear_proj
+  - linear_fc1
+  - linear_fc2
+  - in_proj
+  - out_proj
+
+# Remaining TT flags
+EXTRA_SLIME_ARGS: >-
+  --evolving-gym-mode tt_discover
+  --tt-optimize-mode minimize
+  --tt-target-metric 1.5030
+  --tt-enable-two-phase
+  --tt-topk-children 2
+  --tt-max-buffer-size 1000
+  --tt-adv-estimator entropic_adaptive_beta
+  --tt-remove-constant-reward-groups

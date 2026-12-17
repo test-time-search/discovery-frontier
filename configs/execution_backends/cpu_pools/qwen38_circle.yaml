@@ -1,0 +1,10 @@
+# Shared n26/n32 pool: 100 main slots plus 60 auxiliary slots.
+schema_version: 1
+main_slots: 100
+main_cpus: 224
+main_gpus: 8
+main_memory_mb: 0
+extra_nodes: 1
+extra_cpus: 122
+extra_slots: 60
+extra_memory_mb: 262144

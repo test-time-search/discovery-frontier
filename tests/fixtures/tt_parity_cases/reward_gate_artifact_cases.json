@@ -1,0 +1,57 @@
+{
+  "ac1": {
+    "problem_type": "ac1",
+    "success_output": [0.25, 0.5, 0.75, 1.0],
+    "invalid_output": [0.0, 0.0, 0.0]
+  },
+  "ac2": {
+    "problem_type": "ac2",
+    "success_output": [0.25, 0.5, 0.75, 1.0],
+    "invalid_output": [0.0, 0.0, 0.0]
+  },
+  "circle_n26": {
+    "problem_type": "26",
+    "n_circles": 26,
+    "success_radius": 0.02,
+    "invalid_radius": 0.2
+  },
+  "circle_n32": {
+    "problem_type": "32",
+    "n_circles": 32,
+    "success_radius": 0.015,
+    "invalid_radius": 0.2
+  },
+  "erdos": {
+    "problem_type": "",
+    "n_points": 40,
+    "success_value": 0.5,
+    "invalid_value": 0.0
+  },
+  "denoising_pancreas": {
+    "problem_type": "pancreas",
+    "success_output": [0.2316, 0.0370],
+    "invalid_output": [0.2316, 0.257575]
+  },
+  "ahc039": {
+    "problem_type": "ahc039",
+    "success_scores": [3000.0, 5000.0],
+    "invalid_scores": [3000.0, 5000.0]
+  },
+  "ahc058": {
+    "problem_type": "ahc058",
+    "success_scores": [6500000.0, 6500000.0],
+    "invalid_scores": [6500000.0, 6500000.0]
+  },
+  "gpu_trimul": {
+    "problem_type": "trimul",
+    "score_seconds": 0.00123,
+    "score_scale": 1500.0,
+    "invalid_program": "def missing_kernel():\n    pass\n"
+  },
+  "gpu_mla_decode_nvidia": {
+    "problem_type": "mla_decode_nvidia",
+    "score_seconds": 0.0017,
+    "score_scale": 1000000.0,
+    "invalid_program": "def missing_kernel():\n    pass\n"
+  }
+}

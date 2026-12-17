@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-labelledby="mark-title">
+  <title id="mark-title">Discovery Frontier</title>
+  <g fill="#A54429">
+    <circle cx="31.4" cy="6.15" r="4.4"/>
+    <circle cx="27.4" cy="20.3" r="4.1"/>
+    <path fill-rule="evenodd" d="M3.2 35.5 C10.4 31.65 10.85 17.4 13.3 10.8 Q14.1 7.65 8.85 7.4 L9.05 4.45 H31.4 V7.95 H27.55 C22.26 7.95 21.9 9.1 20.8 13 L19 19.1 C20.05 18.3 24.4 18.4 27.4 18.4 V22.1 C20.6 22.15 18.7 22.05 16.25 26.1 C13.2 32.3 8.76 35.07 3.2 36 Z"/>
+  </g>
+</svg>

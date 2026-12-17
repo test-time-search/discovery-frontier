@@ -1,0 +1,234 @@
+{
+  "schema_version": "canonical_selector_online_structured_summary_golden_v1",
+  "fixture_source": "tests.test_tt_execution_evidence_adapter._canonical_dft_v2_fixture (Max, execution_evidence_v2)",
+  "projection_scope": "compact canonical summary fields and inspector aggregates",
+  "current_payload_schema_versions": {
+    "online_rollout_summary.jsonl": "canonical_selector_online_rollout_summary_v2",
+    "online_run_summary.jsonl": "canonical_selector_online_run_summary_v2"
+  },
+  "expected_rollout": {
+    "counts": {
+      "candidate_pool_count": 2,
+      "candidate_source_count": 2,
+      "child_attempt_count": 4,
+      "complete_parent_bundle_count": 2,
+      "expected_parent_bundle_count": 2,
+      "generation_edge_count": 1,
+      "incomplete_parent_bundle_count": 0,
+      "mismatched_parent_bundle_count": 0,
+      "missing_parent_bundle_count": 0,
+      "parent_bundle_count": 2,
+      "realized_parent_count": 2,
+      "sampler_event_count": 2,
+      "selected_parent_count": 2
+    },
+    "parity": {
+      "formula_match_count": 2,
+      "pool_membership_match_count": 2,
+      "selected_order_match": true,
+      "source_rank_match_count": 2,
+      "status": "passed",
+      "trace_key_match": true,
+      "trace_value_match": true
+    },
+    "quality": {
+      "candidate_branch_counts": {
+        "frontier_prior": 2
+      },
+      "formula_id": "dft_two_branch_exact_mean_v1",
+      "selected_branch_counts": {
+        "frontier_prior": 2
+      },
+      "selected_canonical_source_rank_max": 2,
+      "selected_canonical_source_rank_mean": 1.5,
+      "selected_canonical_source_rank_min": 1
+    },
+    "tree": {
+      "archive_edge_count": 0,
+      "archive_node_count": 2,
+      "cumulative_node_count": 2,
+      "genealogy_edge_count": 2,
+      "genealogy_node_count": 3,
+      "internal_node_count": 0,
+      "leaf_count": 2,
+      "max_branching_factor": 0,
+      "max_historical_depth": 0,
+      "mean_branching_factor": 0.0,
+      "mean_historical_depth": 0,
+      "new_node_count": 2,
+      "reentered_node_count": 0,
+      "virtual_root_bootstrap_edges_excluded": true
+    },
+    "selected_genealogy": {
+      "mean_lca_depth": 0.0,
+      "mean_tree_distance": 2.0,
+      "pair_count": 1,
+      "relation_counts": {
+        "cross_virtual_root": 1
+      }
+    },
+    "observed_outcome": {
+      "finite_child_count": 3,
+      "raw_score_direction": "minimize",
+      "running_best_raw_score": 0.125,
+      "running_sampler_reward_max": 1.0,
+      "step_best_raw_score": 0.125,
+      "step_sampler_reward_max": 1.0,
+      "winning_child_attempt_id": "child-0"
+    },
+    "runtime": {
+      "event_reason_counts": {
+        "duplicate_reject": 1,
+        "inserted": 1
+      },
+      "puct_update_event_count": 0,
+      "retention_event_count": 2,
+      "stats_update_formula_id": null,
+      "stats_update_formula_is_canonical_selector_formula": false,
+      "stats_update_formula_source": "execution_attestation"
+    },
+    "offline_statistics_eligible": false,
+    "offline_statistics_reasons": [
+      "child_disposition_evidence_not_available"
+    ],
+    "offline_eligibility": {
+      "core_selector_audit": {
+        "eligible": true,
+        "reasons": [],
+        "status": "eligible"
+      },
+      "full_state_ledger": {
+        "eligible": true,
+        "reasons": [],
+        "status": "eligible"
+      },
+      "observed_outcome_statistics": {
+        "eligible": false,
+        "reasons": [
+          "child_disposition_evidence_not_available"
+        ],
+        "status": "not_available"
+      },
+      "runtime_dynamics": {
+        "eligible": true,
+        "reasons": [],
+        "status": "eligible"
+      }
+    }
+  },
+  "expected_run": {
+    "rollout_count": 1,
+    "counts": {
+      "candidate_pool_count": 2,
+      "candidate_source_count": 2,
+      "child_attempt_count": 4,
+      "complete_parent_bundle_count": 2,
+      "expected_parent_bundle_count": 2,
+      "generation_edge_count": 1,
+      "incomplete_parent_bundle_count": 0,
+      "mismatched_parent_bundle_count": 0,
+      "missing_parent_bundle_count": 0,
+      "parent_bundle_count": 2,
+      "realized_parent_count": 2,
+      "sampler_event_count": 2,
+      "selected_parent_count": 2
+    },
+    "parity": {
+      "failed_rollout_count": 0,
+      "passed_rollout_count": 1
+    },
+    "quality": {
+      "formula_ids": [
+        "dft_two_branch_exact_mean_v1"
+      ],
+      "mean_selected_canonical_source_rank_per_rollout": 1.5
+    },
+    "tree": {
+      "max_historical_depth": 0,
+      "mean_archive_node_count_per_rollout": 2.0,
+      "mean_historical_depth_per_rollout": 0.0
+    },
+    "selected_genealogy": {
+      "mean_lca_depth_per_rollout": 0.0,
+      "mean_tree_distance_per_rollout": 2.0,
+      "pair_count": 1
+    },
+    "observed_outcome": {
+      "final_running_best_raw_score": 0.125,
+      "final_running_sampler_reward_max": 1.0,
+      "raw_score_direction": "minimize"
+    },
+    "runtime": {
+      "event_reason_counts": {
+        "duplicate_reject": 1,
+        "inserted": 1
+      },
+      "puct_update_event_count": 0,
+      "retention_event_count": 2,
+      "stats_update_formula_ids": [],
+      "stats_update_formula_is_canonical_selector_formula": false,
+      "stats_update_formula_source": "execution_attestation"
+    },
+    "offline_statistics_eligible": false,
+    "offline_statistics_reasons": [
+      "child_disposition_evidence_not_available"
+    ],
+    "offline_eligibility": {
+      "core_selector_audit": {
+        "eligible": true,
+        "eligible_rollout_count": 1,
+        "ineligible_rollout_count": 0,
+        "not_available_rollout_count": 0,
+        "reason_counts": {},
+        "status": "eligible"
+      },
+      "full_state_ledger": {
+        "eligible": true,
+        "eligible_rollout_count": 1,
+        "ineligible_rollout_count": 0,
+        "not_available_rollout_count": 0,
+        "reason_counts": {},
+        "status": "eligible"
+      },
+      "observed_outcome_statistics": {
+        "eligible": false,
+        "eligible_rollout_count": 0,
+        "ineligible_rollout_count": 0,
+        "not_available_rollout_count": 1,
+        "reason_counts": {
+          "child_disposition_evidence_not_available": 1
+        },
+        "status": "not_available"
+      },
+      "runtime_dynamics": {
+        "eligible": true,
+        "eligible_rollout_count": 1,
+        "ineligible_rollout_count": 0,
+        "not_available_rollout_count": 0,
+        "reason_counts": {},
+        "status": "eligible"
+      }
+    }
+  },
+  "forbidden_canonical_summary_fields": [
+    "raw_puct_rank",
+    "selected_raw_puct_rank",
+    "puct_score",
+    "skipped_during_selection",
+    "higher_ranked_blocked_count",
+    "covered_by_final_selected_lineage",
+    "num_unique_roots",
+    "max_same_root_multiplicity"
+  ],
+  "fixture_role": "canonical_behavior_regression",
+  "expected_source": {
+    "allocation_type": "max",
+    "attempt_fact_scope": "full_attempt_ledger",
+    "child_disposition_scope": "unavailable_runtime_update_v1",
+    "quality_formula_id": "dft_two_branch_exact_mean_v1",
+    "raw_schema_version": "execution_evidence_v2",
+    "sampler_event_scope": "full_attempt_ledger",
+    "selector_schema_version": "max_selector_v1",
+    "state_ledger_scope": "full_attempt_ledger"
+  }
+}

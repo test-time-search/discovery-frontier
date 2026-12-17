@@ -1,0 +1,514 @@
+{
+  "conda": {
+    "_openmp_mutex": [
+      "4.5",
+      "20_gnu"
+    ],
+    "bzip2": [
+      "1.0.8",
+      "hda65f42_10"
+    ],
+    "c-ares": [
+      "1.34.8",
+      "hebe6cf0_2"
+    ],
+    "ca-certificates": [
+      "2026.7.22",
+      "hbd8a1cb_0"
+    ],
+    "cmake": [
+      "4.4.2",
+      "hff7ac6b_2"
+    ],
+    "icu": [
+      "78.3",
+      "py310h44b86e0_2"
+    ],
+    "keyutils": [
+      "1.6.3",
+      "h7cc23a3_1"
+    ],
+    "krb5": [
+      "1.22.2",
+      "hbc21106_2"
+    ],
+    "ld_impl_linux-64": [
+      "2.46.1",
+      "default_hbd61a6d_102"
+    ],
+    "libcurl": [
+      "8.21.0",
+      "ha042cf0_5"
+    ],
+    "libedit": [
+      "3.1.20250104",
+      "pl5321h373387f_1"
+    ],
+    "libev": [
+      "4.33",
+      "h280c20c_3"
+    ],
+    "libexpat": [
+      "2.8.1",
+      "hecca717_1"
+    ],
+    "libffi": [
+      "3.7.0",
+      "h3435931_0"
+    ],
+    "libgcc": [
+      "16.2.0",
+      "ha9f2e26_4"
+    ],
+    "libgomp": [
+      "16.2.0",
+      "he0feb66_4"
+    ],
+    "liblzma": [
+      "5.8.3",
+      "hb03c661_1"
+    ],
+    "libnghttp2": [
+      "1.68.1",
+      "h74cf4be_1"
+    ],
+    "libnsl": [
+      "2.0.1",
+      "hb9d3cd8_1"
+    ],
+    "libpsl": [
+      "0.23.1",
+      "hd9e3e90_1"
+    ],
+    "libsqlite": [
+      "3.53.4",
+      "h13e7031_1"
+    ],
+    "libssh2": [
+      "1.11.1",
+      "h6154650_1"
+    ],
+    "libstdcxx": [
+      "16.2.0",
+      "h934c35e_4"
+    ],
+    "libuuid": [
+      "2.42.2",
+      "h5347b49_0"
+    ],
+    "libuv": [
+      "1.52.1",
+      "h280c20c_1"
+    ],
+    "libxcrypt": [
+      "4.4.38",
+      "h280c20c_0"
+    ],
+    "libzlib": [
+      "1.3.2",
+      "h25fd6f3_3"
+    ],
+    "ncurses": [
+      "6.6",
+      "hdb14827_1"
+    ],
+    "ninja": [
+      "1.13.2",
+      "h171cf75_1"
+    ],
+    "openssl": [
+      "3.6.3",
+      "h35e630c_1"
+    ],
+    "packaging": [
+      "26.3",
+      "pyhc364b38_0"
+    ],
+    "pip": [
+      "26.2.1",
+      "pyh8b19718_0"
+    ],
+    "python": [
+      "3.12.14",
+      "h8ab3286_0_cpython"
+    ],
+    "readline": [
+      "8.3",
+      "hd6e31c0_1"
+    ],
+    "rhash": [
+      "1.4.6",
+      "hb03c661_2"
+    ],
+    "setuptools": [
+      "84.0.0",
+      "pyh332efcf_0"
+    ],
+    "tk": [
+      "8.6.13",
+      "noxft_h1df4ec4_4"
+    ],
+    "tzdata": [
+      "2026c",
+      "h151e31d_0"
+    ],
+    "uv": [
+      "0.12.5",
+      "hec9e821_1"
+    ],
+    "wheel": [
+      "0.48.0",
+      "pyhd8ed1ab_0"
+    ],
+    "zstd": [
+      "1.5.7",
+      "hb78ec9c_7"
+    ]
+  },
+  "packages": {
+    "absl-py": "2.5.0",
+    "accelerate": "1.14.0",
+    "aiohappyeyeballs": "2.7.1",
+    "aiohttp": "3.14.3",
+    "aiohttp-cors": "0.8.1",
+    "aiosignal": "1.4.0",
+    "airportsdata": "20260803",
+    "alembic": "1.18.5",
+    "aniso8601": "10.0.1",
+    "annotated-doc": "0.0.4",
+    "annotated-types": "0.8.0",
+    "anthropic": "1.0.0",
+    "antlr4-python3-runtime": "4.9.3",
+    "anyio": "4.14.2",
+    "apache-tvm-ffi": "0.1.11",
+    "apex": "0.1",
+    "asttokens": "3.0.2",
+    "attrs": "26.1.0",
+    "blinker": "1.9.0",
+    "blobfile": "3.0.0",
+    "build": "1.5.0",
+    "cachetools": "7.1.6",
+    "certifi": "2026.7.22",
+    "cffi": "2.1.0",
+    "charset-normalizer": "3.4.9",
+    "click": "8.4.2",
+    "cloudpickle": "3.0.0",
+    "colorful": "0.5.8",
+    "comet-ml": "3.58.4",
+    "compressed-tensors": "0.18.1a20260824",
+    "configobj": "5.0.9",
+    "contourpy": "1.3.3",
+    "cryptography": "46.0.7",
+    "cuda-bindings": "12.9.7",
+    "cuda-core": "1.1.1",
+    "cuda-pathfinder": "1.7.0",
+    "cuda-python": "12.9.7",
+    "cuda-tile": "1.6.0rc5",
+    "cuda-toolkit": "12.9.1",
+    "cycler": "0.12.1",
+    "databricks-sdk": "0.122.0",
+    "datasets": "5.0.0",
+    "deprecated": "1.3.1",
+    "diffusers": "0.39.0",
+    "dill": "0.4.1",
+    "diskcache": "5.6.3",
+    "distlib": "0.4.3",
+    "distro": "1.9.0",
+    "docker": "7.2.0",
+    "docstring-parser": "0.18.0",
+    "dulwich": "1.2.12",
+    "easydict": "1.13",
+    "einops": "0.9.0.dev0",
+    "everett": "3.1.0",
+    "executing": "2.2.1",
+    "fast-hadamard-transform": "1.1.0",
+    "fastapi": "0.139.1",
+    "filelock": "3.32.0",
+    "fla-core": "0.4.2",
+    "flash-attn-4": "4.0.0b19",
+    "flash-linear-attention": "0.4.2",
+    "flashinfer-python": "0.6.17",
+    "flask": "3.1.3",
+    "flask-cors": "6.0.5",
+    "flask-restful": "0.3.10",
+    "fonttools": "4.63.0",
+    "frozenlist": "1.8.0",
+    "fsspec": "2026.4.0",
+    "gguf": "0.19.0",
+    "gitdb": "4.0.12",
+    "gitpython": "3.1.58",
+    "google-api-core": "2.35.0",
+    "google-auth": "2.56.2",
+    "googleapis-common-protos": "1.75.1",
+    "graphene": "3.4.3",
+    "graphql-core": "3.2.11",
+    "graphql-relay": "3.2.0",
+    "grpcio": "1.83.0",
+    "grpcio-health-checking": "1.82.0rc2",
+    "grpcio-reflection": "1.82.0rc2",
+    "gunicorn": "26.0.0",
+    "h11": "0.16.0",
+    "hf-xet": "1.6.0.dev0",
+    "httpcore": "1.0.9",
+    "httpcore2": "2.12.0",
+    "httpx": "0.27.2",
+    "httpx2": "2.12.0",
+    "huey": "3.3.0",
+    "huggingface-hub": "1.24.0",
+    "humming-kernels": "0.1.10",
+    "hydra-core": "1.3.2",
+    "idna": "3.18",
+    "importlib-metadata": "8.6.1",
+    "interegular": "0.3.3",
+    "ipython": "9.16.1",
+    "ipython-pygments-lexers": "1.1.1",
+    "itsdangerous": "2.2.0",
+    "jedi": "0.20.0",
+    "jinja2": "3.1.6",
+    "jiter": "0.16.0",
+    "joblib": "1.5.3",
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "kernels": "0.14.1",
+    "kernels-data": "0.16.1",
+    "kiwisolver": "1.5.0",
+    "lark": "1.3.1",
+    "llguidance": "1.8.0",
+    "llvmlite": "0.47.0",
+    "loguru": "0.7.3",
+    "lxml": "7.0.0b1",
+    "mako": "1.3.12",
+    "markdown": "3.10.2",
+    "markdown-it-py": "4.2.0",
+    "markupsafe": "3.0.3",
+    "matplotlib": "3.11.1",
+    "matplotlib-inline": "0.2.2",
+    "mdurl": "0.1.2",
+    "megatron-bridge": "0.6.0+0f113aba4",
+    "megatron-core": "0.19.0+cd4afffa6",
+    "mistral-common": "1.11.7",
+    "ml-dtypes": "0.5.4",
+    "mlflow": "3.15.1",
+    "mlflow-skinny": "3.15.1",
+    "mlflow-tracing": "3.15.1",
+    "modelscope": "1.39.1",
+    "modelscope-hub": "0.2.0",
+    "mpmath": "1.3.0",
+    "msgpack": "1.2.1",
+    "msgspec": "0.21.1",
+    "multidict": "6.7.1",
+    "multiprocess": "0.70.19",
+    "narwhals": "2.24.0",
+    "nccl4py": "0.4.1",
+    "nest-asyncio": "1.6.0",
+    "networkx": "3.6.1",
+    "ninja": "1.13.0",
+    "numba": "0.65.1",
+    "numpy": "1.26.4",
+    "nvdlfw-inspect": "0.2.1",
+    "nvidia-cublas-cu12": "12.9.1.4",
+    "nvidia-cuda-cccl-cu12": "12.9.27",
+    "nvidia-cuda-cupti-cu12": "12.9.79",
+    "nvidia-cuda-nvcc-cu12": "12.9.86",
+    "nvidia-cuda-nvdisasm": "13.4.46rc1",
+    "nvidia-cuda-nvrtc-cu12": "12.9.86",
+    "nvidia-cuda-runtime-cu12": "12.9.79",
+    "nvidia-cudnn-cu12": "9.20.0.48",
+    "nvidia-cudnn-frontend": "1.27.0",
+    "nvidia-cufft-cu12": "11.4.1.4",
+    "nvidia-cufile-cu12": "1.14.1.1",
+    "nvidia-curand-cu12": "10.3.10.19",
+    "nvidia-cusolver-cu12": "11.7.5.82",
+    "nvidia-cusparse-cu12": "12.5.10.65",
+    "nvidia-cusparselt-cu12": "0.8.1",
+    "nvidia-cutlass-dsl": "4.6.2",
+    "nvidia-cutlass-dsl-libs-base": "4.6.2",
+    "nvidia-cutlass-dsl-libs-core": "4.6.2",
+    "nvidia-cutlass-dsl-libs-cu12": "4.6.2",
+    "nvidia-mathdx": "25.6.0",
+    "nvidia-ml-py": "13.610.43",
+    "nvidia-modelopt": "0.46.0rc1",
+    "nvidia-nccl-cu12": "2.29.7",
+    "nvidia-nvjitlink-cu12": "12.9.86",
+    "nvidia-nvshmem-cu12": "3.4.5",
+    "nvidia-nvtx-cu12": "12.9.79",
+    "omegaconf": "2.3.1",
+    "onnx": "1.22.0",
+    "onnx-ir": "0.2.1",
+    "onnxscript": "0.7.2.dev20260725",
+    "openai": "2.6.1",
+    "openai-harmony": "0.0.4",
+    "opencensus": "0.11.4",
+    "opencensus-context": "0.1.3",
+    "opentelemetry-api": "1.44.0",
+    "opentelemetry-exporter-prometheus": "0.65b0",
+    "opentelemetry-proto": "1.44.0",
+    "opentelemetry-sdk": "1.44.0",
+    "opentelemetry-semantic-conventions": "0.65b0",
+    "orjson": "3.12.0",
+    "outlines": "0.1.11",
+    "outlines-core": "0.1.26",
+    "packaging": "26.2",
+    "pandas": "2.3.3",
+    "parso": "0.8.7",
+    "partial-json-parser": "0.2.1.1.post7",
+    "peft": "0.19.1",
+    "pexpect": "4.9.0",
+    "pillow": "12.3.0",
+    "pip": "26.2.1",
+    "platformdirs": "4.11.0",
+    "prettytable": "3.18.0",
+    "prometheus-client": "0.26.0",
+    "prompt-toolkit": "3.0.53",
+    "propcache": "0.5.2",
+    "proto-plus": "1.28.3",
+    "protobuf": "6.33.6",
+    "psutil": "7.2.2",
+    "ptyprocess": "0.7.0",
+    "pulp": "3.3.2",
+    "pure-eval": "0.2.3",
+    "py-spy": "0.4.2",
+    "pyarrow": "24.0.0",
+    "pyasn1": "0.6.4",
+    "pyasn1-modules": "0.4.2",
+    "pybase64": "1.5.0",
+    "pybind11": "3.1.0",
+    "pycountry": "26.2.16",
+    "pycparser": "3.0",
+    "pycryptodomex": "3.23.0",
+    "pydantic": "2.14.0a1",
+    "pydantic-core": "2.47.0",
+    "pydantic-extra-types": "2.11.1",
+    "pyelftools": "0.33",
+    "pygments": "2.20.0",
+    "pyparsing": "3.3.2",
+    "pyproject-hooks": "1.2.0",
+    "python-box": "6.1.0",
+    "python-dateutil": "2.9.0.post0",
+    "python-discovery": "1.5.3",
+    "python-dotenv": "1.2.2",
+    "python-multipart": "0.0.32",
+    "pytz": "2026.3.post1",
+    "pyyaml": "6.0.3",
+    "pyzmq": "27.2.0",
+    "quack-kernels": "0.6.4",
+    "ray": "2.55.1",
+    "referencing": "0.37.0",
+    "regex": "2026.7.19",
+    "requests": "2.34.2",
+    "requests-toolbelt": "1.0.0",
+    "rich": "15.0.0",
+    "rpds-py": "2026.6.3",
+    "safetensors": "0.8.0",
+    "scikit-learn": "1.9.0",
+    "scipy": "1.17.1",
+    "semantic-version": "2.10.0",
+    "sentencepiece": "0.2.2",
+    "sentry-sdk": "3.0.0a7",
+    "setproctitle": "1.3.7",
+    "setuptools": "83.0.0",
+    "setuptools-rust": "1.13.0",
+    "setuptools-scm": "10.2.1",
+    "sgl-deep-ep": "0.1.1+cu129",
+    "sgl-deep-gemm": "0.1.5.post3+cu129",
+    "sglang": "0.5.19.dev99+g1cf2b8c54",
+    "sglang-kernel": "0.4.6.post1+cu129",
+    "sglang-router": "0.3.2",
+    "shellingham": "1.5.4",
+    "simplejson": "4.1.1",
+    "six": "1.17.0",
+    "skops": "0.14.0",
+    "smart-open": "8.0.1",
+    "smg-grpc-proto": "0.4.14",
+    "smg-grpc-servicer": "0.8.0",
+    "smmap": "5.0.3",
+    "sniffio": "1.3.1",
+    "soundfile": "0.13.1",
+    "sqlalchemy": "2.1.0b3",
+    "sqlparse": "0.5.5",
+    "stack-data": "0.6.3",
+    "starlette": "0.52.1",
+    "sympy": "1.14.0",
+    "tabulate": "0.10.0",
+    "tensorboard": "2.21.0",
+    "tensorboard-data-server": "0.7.2",
+    "threadpoolctl": "3.6.0",
+    "tiktoken": "0.13.0",
+    "tilelang": "0.1.12",
+    "timm": "1.0.16",
+    "tokenizers": "0.22.2",
+    "tokenspeed-mla": "0.1.8",
+    "tokenspeed-triton": "3.8.10.post20260721",
+    "tomlkit": "0.15.1",
+    "torch": "2.13.0+cu129",
+    "torch-c-dlpack-ext": "0.1.5",
+    "torch-memory-saver": "0.0.9.post1+slime",
+    "torchaudio": "2.11.0+cu129",
+    "torchcodec": "0.15.0+cu129",
+    "torchvision": "0.28.0+cu129",
+    "tqdm": "4.69.1",
+    "traitlets": "5.16.1",
+    "transformer-engine": "2.17.1+4329ff84",
+    "transformers": "5.12.1",
+    "triton": "3.7.1",
+    "truststore": "0.10.4",
+    "typer": "0.27.0",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.2",
+    "tzdata": "2025.3",
+    "urllib3": "2.7.0",
+    "uvicorn": "0.51.0",
+    "uvloop": "0.22.1",
+    "vcs-versioning": "2.3.1",
+    "virtualenv": "21.7.5",
+    "wandb": "0.27.2",
+    "watchfiles": "1.2.0",
+    "wcwidth": "0.8.2",
+    "werkzeug": "3.1.8",
+    "wheel": "0.48.0",
+    "wrapt": "2.3.0rc2",
+    "wurlitzer": "3.1.1",
+    "xgrammar": "0.2.1",
+    "xxhash": "3.8.1",
+    "yarl": "1.24.5",
+    "z3-solver": "4.15.4.0",
+    "zipp": "4.1.0",
+    "zstandard": "0.25.0"
+  },
+  "python": "3.12.14",
+  "schema": "discovery_frontier_environment_v1",
+  "sources": [
+    {
+      "commit": "0f113aba4bf625ab31c3a99f771ee24aa97d6dfd",
+      "modified": true,
+      "overlay_sha256": {
+        "pyproject.toml": "93863f01584950155e2db2c4ec5d1c07219fb30357c41164fa215095d2bd9147",
+        "uv.lock": "c0cb0a2dfc909a29dde9ca1a57e96c5d57a7a437416af15f9de164b59454ce34"
+      },
+      "path": "Megatron-Bridge",
+      "remote": "https://github.com/NVIDIA-NeMo/Megatron-Bridge.git"
+    },
+    {
+      "commit": "cd4afffa648426a959dc7cb1e24b5ce7d0c3ff54",
+      "modified": false,
+      "overlay_sha256": {},
+      "path": "Megatron-Bridge/3rdparty/Megatron-LM",
+      "remote": "https://github.com/NVIDIA/Megatron-LM.git"
+    },
+    {
+      "commit": "1cf2b8c54d81802abc15dcf23a29b9cc687bc01e",
+      "modified": true,
+      "overlay_sha256": {
+        "python/pyproject.toml": "8abd08396fd80c215f16b268c008cfc117aa52577a9b28cca5a625502e7fc5df"
+      },
+      "path": "sglang",
+      "remote": "https://github.com/sgl-project/sglang.git"
+    }
+  ],
+  "vcs_packages": {
+    "apex": "10417aceddd7d5d05d7cbf7b0fc2daad1105f8b4",
+    "fast-hadamard-transform": "1cc807efbd6cc001df359822d60bf6052dd66859",
+    "torch-memory-saver": "8d30c59ca12a68d9deccbc9c6599076a1218cbc5",
+    "transformer-engine": "4329ff84bfbdaa778a33cba02a15fb0807c64689"
+  }
+}

@@ -1,0 +1,76 @@
+variables:
+  core_parameters:
+    problem_id: "mla_decode_nvidia"
+    target_value: 1700
+
+  PROBLEM_TYPE: "mla_decode_nvidia"
+  GPU_VERIFIER_TARGET: "h200_native"
+  MAX_RUNTIME: 530
+  tt_discover_initial_state: "upstream_gpu"
+
+checkpoint_interval: 16
+max_code_length: null  # No source-character cap for the TTT-discover GPU task.
+log_level: "INFO"
+
+llm:
+  models:
+    - name: "google/gemini-2.5-flash-lite"
+      weight: 0.8
+    - name: "google/gemini-2.5-pro"
+      weight: 0.2
+  api_base: "https://openrouter.ai/api/v1"
+  api_key: "EMPTY"
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 16384
+  timeout: 600
+  retries: 3
+  retry_delay: 5
+
+prompt:
+  use_alphaevolve_style: true
+  use_system_prompt: false
+  use_system_message_sampling: false
+  builder_ref: openevolve_adapted.examples.gpu_mode.prompt_builder:build_mla_decode_prompt
+  system_message: |
+    You are optimizing a Triton kernel for the MLA decode leaderboard task.
+    Return one final ```python``` block defining `custom_kernel`.
+    Improve runtime on H200 while keeping KV cache updates and attention correctness intact.
+  num_top_programs: 0
+  num_diverse_programs: 0
+  num_inspiration_programs: 0
+  use_template_stochasticity: true
+  include_artifacts: true
+  max_artifact_bytes: 16384
+  artifact_security_filter: true
+
+database:
+  population_size: 50000
+  archive_size: 1000
+  disable_population_pruning: true
+  quality_filter_enabled: false
+  num_islands: 10
+  migration_enabled: false
+  feature_dimensions:
+    - "score"
+    - "complexity"
+  elite_selection_ratio: 0.3
+  exploitation_ratio: 0.6
+  log_prompts: true
+
+evaluator:
+  timeout: 580
+  max_retries: 1
+  cascade_evaluation: false
+  # Runtime concurrency is owned by the experiment profile TT_MAX_CONCURRENT_EVALS.
+  use_llm_feedback: false
+  enable_artifacts: true
+  copy_folders:
+    - "../lib"
+  collect_runtime_environments: true
+  preserve_temp_directories: false
+  runtime_environment_patterns:
+    - "*"
+
+diff_based_evolution: true
+allow_full_rewrites: false

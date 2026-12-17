@@ -1,0 +1,15 @@
+# Explicit --purpose smoke differences; all other values inherit the experiment YAML.
+schema_version: 1
+values:
+  NUM_ROLLOUT: 1
+gpu_mode:
+  values:
+    TT_GROUPS_PER_BATCH: 1
+    TT_OVER_SAMPLING_BATCH_SIZE: 1
+  models:
+    qwen3_8b:
+      ACTOR_NUM_GPUS_PER_NODE: 4
+      TT_GPU_PHASED_CPUS_PER_TASK: 104
+  methods:
+    puct:
+      TT_GROUP_SIZE: 8

@@ -1,0 +1,8 @@
+# Isolated build tools, pinned to the observed 27B toolchain. Not runtime deps.
+packaging==26.2
+semantic-version==2.10.0
+setuptools==83.0.0
+setuptools-rust==1.13.0
+setuptools-scm==10.2.1
+vcs-versioning==2.3.1
+wheel==0.48.0

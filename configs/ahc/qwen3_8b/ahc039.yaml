@@ -1,0 +1,115 @@
+# Canonical AHC039 config for the official Qwen3-8B base model.
+
+# Experiment identity
+SAVE_PATH: $DISCOVERY_DATA_ROOT
+MODEL_ID: qwen3_8b
+TASK: ahc
+TASK_CONFIG_PATH: openevolve_adapted/examples/ahc/configs/ahc039.yaml
+EXPERIMENT_SHORT_NAME: ahc039
+NOTE: ""
+SEED: 42
+INITIAL_PROGRAM_POSTFIX: "_ahc039"
+
+# Runtime / logging
+IS_TRAINING: true
+REWARD_PROCESS_TYPE: task_reward
+WANDB_ENTITY: ""
+WANDB_PROJECT: discovery-frontier
+MEGATRON_TO_HF_MODE: bridge
+FORCE_DOWNLOAD: 0
+
+# TT renderer / context controls
+TT_CONTEXT_WINDOW: 32768
+TT_CONTEXT_BUFFER: 50
+
+# Topology
+ACTOR_NUM_NODES: 1
+PIPELINE_MODEL_PARALLEL_SIZE: 1
+EXPERT_MODEL_PARALLEL_SIZE: 1
+EXPERT_TENSOR_PARALLEL_SIZE: 1
+COLOCATE: true
+SEQUENCE_PARALLEL_ENABLED: false
+SLIME_PG_CPU_PER_BUNDLE: 1.0
+ACTOR_NUM_GPUS_PER_NODE: 8
+ROLLOUT_NUM_GPUS_PER_ENGINE: 2
+# Per-engine client multiplier; 4 TP2 engines => global concurrency 512.
+TT_SGLANG_SERVER_CONCURRENCY: 128
+TT_SGLANG_MEM_FRACTION_STATIC: 0.85
+TENSOR_MODEL_PARALLEL_SIZE: 1
+CONTEXT_PARALLEL_SIZE: 1
+# Training/log-prob backend; auto selected TE/cuDNN fused attention in tuning.
+ATTENTION_BACKEND: auto
+# Log-prob/entropy postprocessing chunk (tokens); <=0 disables chunking.
+TT_LOG_PROBS_CHUNK_SIZE: 2048
+
+# Independent train/log-prob packing budgets (prompt + response tokens).
+TT_TRAIN_MAX_TOKENS_PER_GPU: 40960
+TT_LOG_PROBS_MAX_TOKENS_PER_GPU: 65536
+# Activation recompute: full / selective / none.
+# For selective or none, set METHOD and NUM_LAYERS to null.
+TT_RECOMPUTE_GRANULARITY: full
+TT_RECOMPUTE_METHOD: uniform
+TT_RECOMPUTE_NUM_LAYERS: 1
+# SGLang request routing, independent of generation concurrency.
+TT_SGLANG_ROUTER_POLICY: round_robin
+
+# Training schedule / checkpointing
+NUM_ROLLOUT: 50
+NUM_STEPS_PER_ROLLOUT: 1
+SAVE_INTERVAL: 5
+SAVE_HF_PATH:
+
+# Optimizer
+TRAIN_OPTIMIZER: adam
+TRAIN_LR: 4e-5
+TRAIN_LR_DECAY_STYLE: constant
+TRAIN_WEIGHT_DECAY: 0.0
+TRAIN_ADAM_BETA1: 0.9
+TRAIN_ADAM_BETA2: 0.95
+TRAIN_ADAM_EPS: 1e-8
+
+# Rollout sampling
+TT_GROUPS_PER_BATCH: 8
+TT_GROUP_SIZE: 64
+TT_OVER_SAMPLING_BATCH_SIZE: 8
+ROLLOUT_TEMPERATURE: 1.0
+
+# Training policy
+TRAIN_ADVANTAGE_ESTIMATOR: grpo
+TRAIN_ENTROPY_COEF: "0.00"
+TRAIN_EPS_CLIP: 0.2
+TRAIN_EPS_CLIP_HIGH: 0.28
+TRAIN_ATTENTION_DROPOUT: 0.0
+TRAIN_HIDDEN_DROPOUT: 0.0
+
+# TT / policy controls
+# Upstream prompt-inclusive phase-1 budget; phase 2 uses remaining context.
+TT_PHASE1_MAX_TOKENS: 22000
+ROLLOUT_MAX_RESPONSE_LEN: 32768
+# Enable execution evidence v2; false disables evidence, not model saving.
+TT_EVIDENCE_ENABLED: true
+TT_MAX_CONCURRENT_EVALS: 100
+EVAL_CPUS_PER_TASK: 2
+KL_COEF: 0.01
+
+# LoRA
+LORA_ENABLED: true
+LORA_DIM: 32
+LORA_ALPHA: 16
+LORA_DROPOUT: 0.0
+LORA_TARGET_MODULES:
+  - linear_qkv
+  - linear_proj
+  - linear_fc1
+  - linear_fc2
+
+# Remaining TT flags
+EXTRA_SLIME_ARGS: >-
+  --evolving-gym-mode tt_discover
+  --tt-optimize-mode maximize
+  --tt-target-metric 5000
+  --tt-enable-two-phase
+  --tt-topk-children 2
+  --tt-max-buffer-size 1000
+  --tt-adv-estimator entropic_adaptive_beta
+  --tt-remove-constant-reward-groups

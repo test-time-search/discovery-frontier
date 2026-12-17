@@ -1,0 +1,13 @@
+{
+  "run_name": "qwen38_27b_trTrue_trimul_seed42_trimul_full_max_reverse_centered_sigmoid_v1_full_source_repA_20260917T1909Z_89a65837",
+  "program_id": "8ffd89ed-7718-4c23-bf61-f741649c81c6",
+  "program_sha256": "39754b303d74734a5cdcb700cf6a0b83a2bc68ef9207e6c6f434fea88b12742c",
+  "discovery_rollout_id": 48,
+  "hardware": "NVIDIA H200",
+  "target": "h200_local",
+  "benchmark_config": "configs/gpu_mode/qwen38_27b/trimul.yaml",
+  "latency_us": 881.6617553303627,
+  "aggregation": "Geometric mean of seven per-case arithmetic mean runtimes.",
+  "correctness_passed": true,
+  "source_winning_child_sha256": "95e0249eaf091fe7dcd170d1c22f24d156b81fd7aa7e3d4dc329c7dc7aa33fce"
+}

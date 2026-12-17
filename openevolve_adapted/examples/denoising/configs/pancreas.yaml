@@ -1,0 +1,102 @@
+variables:
+  core_parameters:
+    dataset: "pancreas"
+    target_value: 0.2316
+
+  PROBLEM_TYPE: "denoising_pancreas"
+  MAX_RUNTIME: 530
+
+  score_transform:
+    score_range_min: 0.2316
+    score_range_max: 0.304721
+    alpha: 1.0
+    optimize_mode: "minimize"
+    positive_multiplier: 3.0
+
+checkpoint_interval: 32
+max_code_length: null  # No source-character cap for the TTT-discover Denoising task.
+log_level: "INFO"
+
+llm:
+  models:
+    - name: "google/gemini-2.5-flash-lite"
+      weight: 0.8
+    - name: "google/gemini-2.5-pro"
+      weight: 0.2
+  api_base: "https://openrouter.ai/api/v1"
+  api_key: "EMPTY"
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 16384
+  timeout: 600
+  retries: 3
+  retry_delay: 5
+
+prompt:
+  builder_ref: openevolve_adapted.examples.denoising.prompt_builder:build_denoising_prompt
+  num_top_programs: 0
+  num_diverse_programs: 0
+  num_inspiration_programs: 0
+  include_artifacts: true
+  max_artifact_bytes: 16384
+  artifact_security_filter: true
+
+database:
+  population_size: 50000
+  archive_size: 1000
+  disable_population_pruning: true
+  quality_filter_enabled: false
+  num_islands: 10
+  migration_enabled: false
+  feature_dimensions:
+    - "score"
+    - "complexity"
+  elite_selection_ratio: 0.3
+  exploitation_ratio: 0.6
+  log_prompts: true
+
+evaluator:
+  timeout: 580
+  max_retries: 2
+  cascade_evaluation: false
+  # Runtime concurrency is owned by the experiment profile TT_MAX_CONCURRENT_EVALS.
+  use_llm_feedback: false
+  enable_artifacts: true
+  collect_runtime_environments: true
+  preserve_temp_directories: false
+  runtime_environment_patterns:
+    - "*"
+
+# Same task policy for all models: one Slurm core / two SMT logical CPUs.
+# Memory is shared from the allocation; RSS guard below is sampled protection,
+# not an independent cgroup reservation or instantaneous hard cap.
+execution_backend:
+  type: slurm_bwrap
+  slurm_bwrap:
+    python_executable: "$DENOISING_PYTHON"
+    runtime_roots:
+      - "$DENOISING_ENV_DIR"
+      - "$TT_CPU_BACKEND_PYTHON_PREFIX"
+      - "$TT_CPU_BACKEND_PYTHON_BASE_PREFIX"
+      - "$TT_CPU_BACKEND_PYTHON_BASE_ALIAS"
+      - "$TT_CPU_BACKEND_OPENPROBLEMS_ROOT"
+      - "$TT_CPU_BACKEND_OPENEVOLVE_ROOT"
+    step_cpus: 1  # Tested Slurm whole-core allocation; one physical core.
+    logical_cpus: 2  # Two SMT threads; runtime cpuset must match exactly.
+    # Slurm --mem=0 shares allocation memory without per-step admission reservation.
+    # It is neither zero bytes nor an independent small per-candidate hard cap.
+    memory_mb: 0
+    max_tasks: null  # No arbitrary per-candidate TID ceiling by default.
+    max_tree_rss_mb: 16384  # Authorized engineering guard; sampled whole-tree RSS.
+    readonly_paths:
+      - "$OPENPROBLEMS_CACHE_DIR"
+    env_vars:
+      PYTHONPATH: "$TT_CPU_BACKEND_PYTHONPATH"
+      OPENPROBLEMS_CACHE_DIR: "$OPENPROBLEMS_CACHE_DIR"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+
+diff_based_evolution: false
+allow_full_rewrites: false

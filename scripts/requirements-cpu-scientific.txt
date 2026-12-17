@@ -1,0 +1,6 @@
+# Validated CPU solver additions. Install into an independent pip --target
+# directory with --no-deps to preserve the selected runtime's NumPy/SciPy stack.
+cvxpy==1.6.5
+osqp==1.0.4
+clarabel==0.11.1
+scs==3.2.8

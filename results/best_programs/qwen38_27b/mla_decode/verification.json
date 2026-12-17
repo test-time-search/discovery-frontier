@@ -1,0 +1,13 @@
+{
+  "run_name": "qwen38_27b_trTrue_mla_decode_nvidia_seed42_mla_decode_nvidia_full_max_reverse_centered_sigmoid_v1_full_source_repA_20260917T1909Z_cafe6f04",
+  "program_id": "78af7a69-08b0-409d-badb-7653ba9846ce",
+  "program_sha256": "203e875cbcd83d68429da9c499bf7619b218257c1d0c7685375585ec7dc0885d",
+  "discovery_rollout_id": 49,
+  "hardware": "NVIDIA H200",
+  "target": "h200_native",
+  "benchmark_config": "configs/gpu_mode/qwen38_27b/mla_decode_nvidia.yaml",
+  "latency_us": 1188.845857142857,
+  "aggregation": "Arithmetic mean for the timed prefill-6144 case. The prefill-4096 case is used for warm-up.",
+  "correctness_passed": true,
+  "source_winning_child_sha256": "c2f8b0d03ffb0f4c8a80ccffc197812dfa16e0a3f3a04ef419322b60c822d0db"
+}

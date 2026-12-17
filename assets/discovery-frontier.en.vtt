@@ -1,0 +1,138 @@
+WEBVTT
+
+1
+00:00:00.125 --> 00:00:02.583
+Which solutions should we explore together?
+
+2
+00:00:03.208 --> 00:00:06.375
+An AI model can search for a tighter mathematical bound
+
+3
+00:00:06.375 --> 00:00:08.708
+or a faster GPU kernel.
+
+4
+00:00:08.875 --> 00:00:12.417
+Imagine we’ve saved 15 solutions in a buffer.
+
+5
+00:00:12.417 --> 00:00:14.167
+Some share an ancestor.
+
+6
+00:00:14.167 --> 00:00:16.625
+Which three should we explore together?
+
+7
+00:00:16.875 --> 00:00:20.625
+In the Erdős problem, adjusting step heights can tighten the bound.
+
+8
+00:00:20.833 --> 00:00:25.250
+At step 24, DFT chose the eight top-ranked solutions.
+
+9
+00:00:25.250 --> 00:00:27.625
+Their starting shapes are nearly identical.
+
+10
+00:00:27.625 --> 00:00:29.500
+They form one family.
+
+11
+00:00:29.708 --> 00:00:31.750
+At the same step in a separate run,
+
+12
+00:00:31.750 --> 00:00:36.708
+LC-DFT chose eight solutions spanning seven families.
+
+13
+00:00:37.042 --> 00:00:40.375
+A solution we build on is called a parent.
+
+14
+00:00:40.375 --> 00:00:43.125
+DFT scores it by comparing the best result
+
+15
+00:00:43.125 --> 00:00:46.333
+from each group of attempts with past results.
+
+16
+00:00:46.667 --> 00:00:49.333
+By score, s₃ comes next.
+
+17
+00:00:49.333 --> 00:00:51.625
+It shares an ancestor with s₁,
+
+18
+00:00:51.625 --> 00:00:54.500
+so both may lead to similar ideas.
+
+19
+00:00:54.917 --> 00:00:59.500
+Lineage coverage, or LC, discounts that overlap.
+
+20
+00:00:59.500 --> 00:01:03.792
+It picks s₄ to explore a region the first two might miss.
+
+21
+00:01:04.333 --> 00:01:08.917
+In one Erdős run, the best upper bound barely changed for six steps.
+
+22
+00:01:09.292 --> 00:01:12.583
+At step 34, LC gave one of eight slots
+
+23
+00:01:12.583 --> 00:01:16.000
+to a parent ranked 18th by DFT.
+
+24
+00:01:16.375 --> 00:01:19.583
+All eight parents got 64 attempts each.
+
+25
+00:01:19.917 --> 00:01:23.500
+Only three attempts beat the previous bound.
+
+26
+00:01:23.500 --> 00:01:27.042
+All three came from that 18th-ranked parent.
+
+27
+00:01:27.667 --> 00:01:29.708
+What about GPU code?
+
+28
+00:01:29.708 --> 00:01:32.958
+Each peak marks a common runtime for TriMul kernels.
+
+29
+00:01:33.042 --> 00:01:35.708
+The fastest kernel came at step 48.
+
+30
+00:01:35.708 --> 00:01:41.375
+On an H200, it ran in 881.66 microseconds.
+
+31
+00:01:41.375 --> 00:01:45.375
+That’s 13.6% below the best published time.
+
+32
+00:01:45.375 --> 00:01:48.375
+We used half that method’s default rollout budget.
+
+33
+00:01:48.667 --> 00:01:50.917
+Find the code, the best programs,
+
+34
+00:01:50.917 --> 00:01:53.208
+and the reproduction guide on GitHub.
+

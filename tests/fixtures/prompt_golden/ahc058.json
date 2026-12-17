@@ -1,0 +1,26 @@
+{
+  "profile": "ahc058",
+  "state_case": {
+    "id": "fixture-ahc058",
+    "program_id": "program-ahc058",
+    "parent_state_id": null,
+    "timestep": 5,
+    "value": 5900000.0,
+    "raw_score": 5900000.0,
+    "code": "int main() { return 0; }\n",
+    "construction": null,
+    "parent_values": [
+      5782000.0,
+      5664000.0
+    ],
+    "observation": "best apple score=5900000",
+    "metadata": {},
+    "historical_lineage_path_ids_root_to_self": [],
+    "lineage_path_source": "historical_snapshot",
+    "created_at": 0.0
+  },
+  "source_lines": [
+    "TTT-discover/examples/ahc/env.py:74-93"
+  ],
+  "reference_prompt_sha256": "53622c2de97087b73b212685480aa1dd5d740fc21aaf7f7e005875b70a0b3854"
+}

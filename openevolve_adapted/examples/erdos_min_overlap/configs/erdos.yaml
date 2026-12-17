@@ -1,0 +1,117 @@
+variables:
+  core_parameters:
+    target_value: 0.3808
+
+  PROBLEM_TYPE: "erdos_min_overlap"
+  tt_discover_initial_state: "upstream_erdos"
+  # Search budget advertised to the model; the process deadline includes slack.
+  MAX_RUNTIME: 1000
+  # Current local reference uses eval_timeout=1100 plus 5s at remote dispatch.
+  EXECUTION_TIMEOUT: 1105
+
+  score_transform:
+    score_range_min: 0.3808
+    score_range_max: 0.42
+    alpha: 1.0
+    optimize_mode: "minimize"
+    positive_multiplier: 3.0
+
+checkpoint_interval: 64
+max_code_length: null  # No source-character cap for the TTT-discover Erdos task.
+log_level: "INFO"
+
+llm:
+  models:
+    - name: "google/gemini-2.5-flash-lite"
+      weight: 0.8
+    - name: "google/gemini-2.5-pro"
+      weight: 0.2
+  api_base: "https://openrouter.ai/api/v1"
+  api_key: "EMPTY"
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 16384
+  timeout: 600
+  retries: 3
+  retry_delay: 5
+
+prompt:
+  use_alphaevolve_style: true
+  use_system_prompt: false
+  use_system_message_sampling: true
+  builder_ref: openevolve_adapted.examples.erdos_min_overlap.prompt_builder:build_erdos_prompt
+  system_message_list:
+    - message: |
+        You are optimizing a discretized step function h:[0,2]->[0,1] for the Erdos minimum overlap problem.
+        Minimize the verified C5 upper bound while preserving the integral constraint sum(h) = n_points / 2.
+        Work from the incumbent construction already present in the program and keep all helper functions top-level.
+      weight: 0.6
+    - message: |
+        Focus on constructive, numerically stable improvements to the current h_values baseline.
+        Explore smooth perturbations, asymmetric reshaping, and better local search around the overlap-maximizing shifts.
+      weight: 0.4
+  num_top_programs: 0
+  num_diverse_programs: 0
+  num_inspiration_programs: 0
+  use_template_stochasticity: true
+  include_artifacts: true
+  max_artifact_bytes: 16384
+  artifact_security_filter: true
+
+database:
+  population_size: 50000
+  archive_size: 1000
+  disable_population_pruning: true
+  quality_filter_enabled: false
+  num_islands: 10
+  migration_enabled: false
+  feature_dimensions:
+    - "score"
+    - "complexity"
+  elite_selection_ratio: 0.3
+  exploitation_ratio: 0.6
+  log_prompts: true
+
+evaluator:
+  # Local outer watchdog: candidate deadline plus 100s for evaluation/cleanup.
+  timeout: 1205
+  max_retries: 3
+  cascade_evaluation: false
+  # Runtime concurrency is owned by the experiment profile TT_MAX_CONCURRENT_EVALS.
+  use_llm_feedback: false
+  enable_artifacts: true
+  collect_runtime_environments: true
+  preserve_temp_directories: false
+  runtime_environment_patterns:
+    - "*"
+
+diff_based_evolution: true
+allow_full_rewrites: false
+
+# Same task policy for all models: one Slurm core / two SMT logical CPUs.
+# Memory is shared from the allocation; RSS guard below is sampled protection,
+# not an independent cgroup reservation or instantaneous hard cap.
+execution_backend:
+  type: slurm_bwrap
+  slurm_bwrap:
+    python_executable: "$TT_CPU_BACKEND_PYTHON"
+    runtime_roots:
+      - "$TT_CPU_BACKEND_PYTHON_PREFIX"
+      - "$TT_CPU_BACKEND_PYTHON_BASE_PREFIX"
+      - "$TT_CPU_BACKEND_PYTHON_BASE_ALIAS"
+      - "$TT_CPU_BACKEND_OPENEVOLVE_ROOT"
+      - "$TT_CPU_BACKEND_SCIENTIFIC_DEPS"
+    step_cpus: 1  # Tested Slurm whole-core allocation; one physical core.
+    logical_cpus: 2  # Two SMT threads; runtime cpuset must match exactly.
+    # Slurm --mem=0 shares allocation memory without per-step admission reservation.
+    # It is neither zero bytes nor an independent small per-candidate hard cap.
+    memory_mb: 0
+    max_tasks: null  # No arbitrary per-candidate TID ceiling by default.
+    max_tree_rss_mb: 8192  # Authorized engineering guard; sampled whole-tree RSS.
+    readonly_paths: []
+    env_vars:
+      PYTHONPATH: "$TT_CPU_BACKEND_PYTHONPATH:$TT_CPU_BACKEND_SCIENTIFIC_DEPS"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"

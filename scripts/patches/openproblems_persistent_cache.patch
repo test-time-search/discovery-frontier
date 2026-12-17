@@ -1,0 +1,14 @@
+diff --git a/openproblems/data/__init__.py b/openproblems/data/__init__.py
+--- a/openproblems/data/__init__.py
++++ b/openproblems/data/__init__.py
+@@ -31,7 +31,9 @@ def _cleanup():
+             log.debug("Missing permissions to remove data cache directory")
+ 
+ 
+-atexit.register(_cleanup)
++# An explicit cache is caller-owned persistent storage, not process scratch.
++if not os.environ.get("OPENPROBLEMS_CACHE_DIR"):
++    atexit.register(_cleanup)
+ 
+ 
+ def no_cleanup():

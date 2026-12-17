@@ -1,0 +1,15 @@
+schema_version: tt_method_profile_v4
+method_id: max_linear_full_source
+
+quality:
+  type: dft
+  r_target: 64
+  frontier_prior_c: 0.5
+
+allocation:
+  type: max
+  candidate_pool_policy: full_source
+  lambda_policy:
+    type: linear_progress
+    start: 0.0
+    end: 1.0

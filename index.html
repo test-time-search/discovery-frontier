@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfbfa">
+  <meta name="description" content="Which solutions should an AI model explore together? Watch a short film, follow one search on the Erdős minimum overlap problem and inspect results on ten scientific discovery tasks.">
+  <title>Discovery Frontier · Test-time search for scientific discovery</title>
+  <link rel="canonical" href="https://test-time-search.github.io/discovery-frontier/">
+  <link rel="alternate" hreflang="en" href="https://test-time-search.github.io/discovery-frontier/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://test-time-search.github.io/discovery-frontier/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://test-time-search.github.io/discovery-frontier/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="Discovery Frontier">
+  <meta property="og:description" content="Which solutions should an AI model explore together? Watch the film and read “Allocate, Don’t Just Rank” on arXiv.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://test-time-search.github.io/discovery-frontier/">
+  <meta property="og:image" content="https://test-time-search.github.io/discovery-frontier/assets/discovery-frontier-share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="Discovery Frontier. Test-time search for scientific discovery. Which solutions should we explore together?">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://test-time-search.github.io/discovery-frontier/assets/discovery-frontier-share.png">
+  <meta name="twitter:image:alt" content="Discovery Frontier. Test-time search for scientific discovery. Which solutions should we explore together?">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/frontier-mark.svg?v=3e4e7a38e3">
+  <link rel="stylesheet" href="assets/frontier.css?v=160570e2bd">
+  <script src="assets/frontier.js?v=36dd71fea2" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap header-row">
+  <a class="brand" href="#top"><img class="branch-mark" src="assets/frontier-mark.svg?v=3e4e7a38e3" width="25" height="25" alt="">Discovery Frontier</a>
+  <nav aria-label="Main">
+    <a class="nav-film" href="#film" aria-controls="film"><span class="play-mark" aria-hidden="true"></span>Film</a>
+    <a href="#batch-selection">Method</a>
+    <a href="#erdos-search">Case study</a>
+    <a href="#results-27b">Results</a>
+    <a href="https://arxiv.org/abs/2612.21499">Paper</a>
+  </nav>
+  <div class="nav-links">
+    <a class="nav-lang" href="zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+    <a class="nav-code" href="https://github.com/test-time-search/discovery-frontier" aria-label="View code on GitHub">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</div></header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="kicker"><span></span> Test-time search</p>
+      <h1 id="hero-title">Discovery<br><em>Frontier</em></h1>
+      <p class="intro">A framework for test-time search on scientific discovery problems.</p>
+      <p class="hero-detail">An AI model can explore several solutions in parallel. The top choices may all lead to similar ideas.</p>
+      <a class="watch-film" href="#film" aria-controls="film">
+        <span class="film-question">Which solutions should<br>we explore <em>together?</em></span>
+        <span class="film-action">
+          <span class="film-play" aria-hidden="true"><span class="play-mark"></span></span>
+          Watch the film <time datetime="PT1M54.25S">1:54</time>
+        </span>
+      </a>
+      <a class="hero-reproduce" href="https://github.com/test-time-search/discovery-frontier#run-a-smoke-test">Get started <span aria-hidden="true">↗</span></a>
+    </div>
+    <figure id="trimul-search" class="gpu-result" aria-labelledby="trimul-title">
+      <figcaption>
+        <p class="kicker"><span></span> Qwen3.8-27B · NVIDIA H200</p>
+        <h2 id="trimul-title"><em>13.6%</em> lower kernel latency</h2>
+        <p>Our fastest TriMul kernel ran in <strong>881.66 µs</strong>, down from the <a href="https://arxiv.org/html/2604.19341v2">best published time</a> of <strong>1,020.0 µs</strong>. The search used half that method’s default rollout budget.</p>
+      </figcaption>
+      <img class="gpu-chart" width="504" height="277" src="assets/trimul-h200-latency.svg" alt="TriMul latency distributions at steps 9, 24 and 49 move toward faster kernels on the right. The main peak shifts from 1,149 to 926 microseconds." fetchpriority="high">
+      <div class="gpu-chart-note">
+        <p>Peaks show common runtimes at each step. The star marks the fastest individual kernel, found at step 48.</p>
+        <div class="inline-links">
+          <a href="assets/trimul-search.png">Full figure</a>
+          <a href="https://github.com/test-time-search/discovery-frontier/blob/main/results/best_programs/qwen38_27b/trimul/best_program.py">Kernel code</a>
+          <a href="https://github.com/test-time-search/discovery-frontier/blob/main/results/best_programs/qwen38_27b/trimul/verification.json">Timing record</a>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="film" class="film-section" aria-labelledby="film-title"><div class="wrap film-inner">
+    <div class="film-heading">
+      <h2 id="film-title">Discovery <em>Frontier</em></h2>
+      <p>1:54 · English audio and captions</p>
+      <div class="film-actions">
+        <a href="assets/discovery-frontier.mp4?v=84a9c92e84" download="Discovery-Frontier.mp4" aria-label="Download film" title="Download film">
+          <span>Download film</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        </a>
+        <a class="close-film" href="#top" aria-label="Close film" title="Close film">
+          <span>Close film</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="feature-screen">
+      <video id="feature-film" controls playsinline preload="none" poster="assets/discovery-frontier-poster.jpg?v=4b03b3d6ae" width="1920" height="1080" aria-labelledby="film-title">
+        <source src="assets/discovery-frontier.mp4?v=84a9c92e84" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="assets/discovery-frontier.en.vtt?v=a0d141754f">
+        <track kind="subtitles" srclang="zh-Hans" label="简体中文" src="assets/discovery-frontier.zh-CN.vtt?v=01b35b79ea">
+        <a href="assets/discovery-frontier.mp4?v=84a9c92e84">Open the film (MP4)</a>
+      </video>
+      <button type="button" class="feature-play" aria-label="Play the film with English audio" aria-controls="feature-film" hidden></button>
+    </div>
+    <p id="film-caption" class="film-caption" aria-hidden="true" hidden></p>
+    <div class="film-chapters" role="group" aria-label="Play from a chapter" hidden>
+      <button type="button" data-time="0" aria-controls="feature-film"><span>0:00</span>The question</button>
+      <button type="button" data-time="36.792" aria-controls="feature-film"><span>0:37</span>Choosing a batch</button>
+      <button type="button" data-time="64.083" aria-controls="feature-film"><span>1:04</span>Erdős at step 34</button>
+      <button type="button" data-time="87.583" aria-controls="feature-film"><span>1:28</span>TriMul on H200</button>
+    </div>
+  </div></section>
+
+  <section id="batch-selection" class="allocation-section" aria-labelledby="allocation-title"><div class="wrap allocation-layout">
+    <div class="allocation-copy">
+      <p class="kicker"><span></span> Batch selection</p>
+      <h2 id="allocation-title">Why ancestry <em>matters</em></h2>
+      <p>A <strong>parent</strong> is an earlier solution the model can build on. DFT estimates its potential by comparing the best result from each group of attempts with past results across the search.</p>
+      <p>Related parents may lead to similar ideas. <strong>LC-DFT</strong> keeps the DFT scores and uses shared ancestors to estimate how much a new choice overlaps with earlier picks.</p>
+      <p class="method-note">With Qwen3-8B, LC-DFT improves the mean score over DFT on six of nine problems. DFT finds faster kernels on both GPU tasks. <a href="#paper" data-paper-page="8">Method comparison</a></p>
+    </div>
+    <figure class="allocation-figure" aria-label="Batch selection">
+      <video id="batch-animation" muted playsinline preload="none" controls poster="assets/batch-choice-poster.png" data-mobile-poster="assets/batch-choice-mobile-poster.png" aria-label="How shared ancestry changes the third choice" aria-describedby="allocation-caption">
+        <source media="(max-width: 600px)" src="assets/batch-choice-mobile.mp4" type="video/mp4">
+        <source src="assets/batch-choice.mp4" type="video/mp4">
+        <a href="assets/batch-choice.mp4">Open the batch selection animation</a>
+      </video>
+      <figcaption>
+        <p id="allocation-caption">Keep s₁ and s₂ fixed. By score, s₃ is next, but it shares an ancestor with s₁. The hatched area shows their overlap. With s₄, the batch can reach promising outcomes (gold) that the first two rarely find.</p>
+        <div class="animation-actions" hidden>
+          <button type="button" id="batch-toggle" aria-controls="batch-animation" data-pause="Pause animation"><span class="animation-icon" aria-hidden="true"></span><span class="toggle-text">Play animation</span></button>
+          <button type="button" id="batch-replay" aria-controls="batch-animation"><span class="replay-icon" aria-hidden="true">↺</span>Replay</button>
+        </div>
+      </figcaption>
+    </figure>
+  </div></section>
+
+  <section id="erdos-search" class="trajectory-section" aria-labelledby="erdos-title"><div class="wrap allocation-layout">
+    <div class="allocation-copy">
+      <p class="kicker"><span></span> Erdős minimum overlap</p>
+      <h2 id="erdos-title">A breakthrough at <em>step 34</em></h2>
+      <p>For six steps, the best upper bound barely changed. Then lineage coverage (LC) gave one of eight slots to a parent ranked <strong>18th by DFT</strong>.</p>
+      <p>Each parent got 64 attempts. Only <strong>three of 512</strong> improved the bound. All three came from the parent that a top-eight ranking would have missed.</p>
+      <p class="bound-change"><span>Best upper bound</span><span>0.38095875 <span aria-hidden="true">→</span><span class="sr-only"> to </span><em>0.38095711</em></span></p>
+    </div>
+    <figure class="trajectory-figure">
+      <div class="figure-head"><span class="figure-type">Search trajectory</span><span class="figure-id">Qwen3-8B · LC-DFT · repB</span></div>
+      <video id="tree-film" controls muted playsinline preload="none" poster="assets/erdos-lineage-abc-poster.png?v=d094f1a51d" aria-label="Erdős search trajectory" aria-describedby="trajectory-caption">
+        <source src="assets/erdos-lineage-abc.mp4?v=11b0c9442e" type="video/mp4">
+        <a href="assets/erdos-lineage-abc.mp4?v=11b0c9442e">Open the search trajectory</a>
+      </video>
+      <figcaption class="figure-foot">
+        <p id="trajectory-caption">Progress slows at A. At B, the new leader descends from a different family of staircase shapes, labeled C7. At C, reusing a parent in consecutive steps lowers the bound again.</p>
+        <div class="tree-actions">
+          <div class="animation-actions" hidden>
+            <button class="film-control" type="button" aria-controls="tree-film" data-pause="Pause animation"><span class="animation-icon" aria-hidden="true"></span><span class="toggle-text">Play animation</span></button>
+            <button type="button" id="tree-replay" aria-controls="tree-film"><span class="replay-icon" aria-hidden="true">↺</span>Replay</button>
+          </div>
+          <a class="trajectory-link" href="results/current_dashboard/search_tree/runs/qwen3_8b_trTrue_erdos_seed42_full_max_reverse_centered_sigmoid_v1_full_source_repB_20260915T1105Z_4f4b2a79/index.html#rollout=34&amp;phase=attempt_final">Explore the tree at step 34 <span aria-hidden="true">→</span></a>
+        </div>
+      </figcaption>
+    </figure>
+  </div></section>
+
+  <section id="results-27b" class="results-section" aria-labelledby="results-27b-title"><div class="wrap">
+    <div class="section-intro"><div><p class="kicker"><span></span> Qwen3.8-27B</p><h2 id="results-27b-title">Best solutions found</h2></div>
+      <p>With <strong>one search per problem</strong>, LC-DFT matches or improves on the best comparable 120B literature result on <strong>eight of ten problems</strong>, using the same or fewer generation attempts.</p></div>
+    <p class="packing-result">For <strong>Circle 32</strong>, we verified the packing exactly and rounded the sum of radii down to 12 decimals. The resulting lower bound of <strong>2.939572771206</strong> exceeds Packomania’s published bound of 2.939572771205.</p>
+    <div class="table-scroll desktop-records" role="region" aria-label="Qwen3.8-27B results" tabindex="0">
+      <table class="results-table" aria-describedby="score-key">
+        <caption class="sr-only">Best verified scores for Qwen3.8-27B compared with the 120B literature, with separate reference records</caption>
+        <thead><tr>
+          <th scope="col">Domain</th>
+          <th scope="col">Problem</th>
+          <th scope="col" class="ours">Ours</th>
+          <th scope="col">Best literature · 120B</th>
+          <th scope="col" class="external-reference">Best-known reference</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="5" class="domain"><span>Mathematical</span> construction</th>
+            <th scope="row"><span class="task-name">Erdős <span class="direction" role="img" aria-label="lower is better" title="lower is better">↓</span></span><span class="metric">Upper bound</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best">0.38086449</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></td>
+            <td><span class="reference-score">0.380868</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">0.38085857</span><small class="source"><a href="https://einsteinarena.com/problems/erdos-min-overlap">EinsteinArena</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">AC1 <span class="direction" role="img" aria-label="lower is better" title="lower is better">↓</span></span><span class="metric">Upper bound</span></th>
+            <td class="ours"><span class="reference-score">1.50291954</span><span class="sr-only">The literature score is better.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span></small></td>
+            <td><span class="reference-score"><strong class="method-best">1.50287</strong></span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></td>
+            <td class="external-reference"><span class="reference-score">1.50274365</span><small class="source"><a href="https://einsteinarena.com/problems/first-autocorrelation-inequality">EinsteinArena</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">AC2 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Lower bound</span></th>
+            <td class="ours"><span class="reference-score">0.95854</span><span class="sr-only">The literature score is better.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></td>
+            <td><span class="reference-score"><strong class="method-best">0.962694</strong></span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">0.96359</span><small class="source"><a href="https://einsteinarena.com/problems/second-autocorrelation-inequality">EinsteinArena</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">Circle 26 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Sum of radii</span></th>
+            <td class="ours"><span class="reference-score">2.635983084917</span><span class="sr-only">Tied at the reported precision.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></td>
+            <td><span class="reference-score">2.635983</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">2.635983084919</span><small class="source"><a href="https://www.packomania.com/csqv/csqv.html">Packomania</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">Circle 32 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Sum of radii</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best">2.939572771206</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></td>
+            <td><span class="reference-score">2.939572</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">2.939572771205</span><small class="source"><a href="https://www.packomania.com/csqv/csqv.html">Packomania</a></small></td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2" class="domain"><span>GPU-kernel</span> optimization</th>
+            <th scope="row"><span class="task-name">TriMul <span class="direction" role="img" aria-label="lower is better" title="lower is better">↓</span></span><span class="metric">H200, µs</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best">881.7</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></td>
+            <td><span class="reference-score">1020.0 (H200)</span><small class="other-device">1122.0 (H100)</small><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">1064.9 (H100)</span><small class="source"><a href="https://www.gpumode.com/leaderboard/496">GPU MODE</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">MLA <span class="direction" role="img" aria-label="lower is better" title="lower is better">↓</span></span><span class="metric">H200, µs</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best">1188.8</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span></small></td>
+            <td><span class="reference-score">1876.9 (H200)</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></td>
+            <td class="external-reference"><span class="reference-score">1787.5 (MI300)</span><small class="source"><a href="https://www.gpumode.com/leaderboard/463">GPU MODE</a></small></td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2" class="domain"><span>Heuristic</span> programming</th>
+            <th scope="row"><span class="task-name">AHC039 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Geometry</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best"><a href="https://atcoder.jp/contests/ahc039/submissions/79475779" title="Official AtCoder submission">575,374</a></strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span></small></td>
+            <td><span class="reference-score">567,062</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></td>
+            <td class="external-reference"><span class="reference-score">589,491</span><small class="source"><a href="https://atcoder.jp/contests/ahc039/submissions/79052825">AtCoder</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">AHC058 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Scheduling</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best"><a href="https://atcoder.jp/contests/ahc058/submissions/79827467" title="Official AtCoder submission">848,449,469</a></strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span></small></td>
+            <td><span class="reference-score">848,414,228</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></td>
+            <td class="external-reference"><span class="reference-score">851,484,676</span><small class="source"><a href="https://atcoder.jp/contests/ahc058/submissions/79233573">AtCoder</a></small></td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2" class="domain"><span>Single-cell</span> denoising<small class="domain-note">One search, two held-out datasets</small></th>
+            <th scope="row"><span class="task-name">PBMC <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Denoising score</span></th>
+            <td class="ours"><span class="reference-score">0.71</span><span class="sr-only">Tied at the reported precision.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span><br>0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></td>
+            <td><span class="reference-score">0.71</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a><br><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">0.71</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">Tabula <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Denoising score</span></th>
+            <td class="ours"><span class="reference-score">0.74</span><span class="sr-only">Tied at the reported precision.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></td>
+            <td><span class="reference-score">0.74</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">0.74</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="mobile-records">
+      <div class="record-group" role="group" aria-labelledby="mobile-domain-math">
+        <h3 class="record-domain" id="mobile-domain-math">Mathematical construction</h3>
+        <div class="record-heading" aria-hidden="true"><span>Problem</span><span>Ours</span><span>Best literature</span></div>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">Erdős <span class="direction" role="img" aria-label="lower is better" title="lower is better">↓</span></span><span class="metric">Upper bound</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score"><strong class="method-best">0.38086449</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">0.380868</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">0.38085857</span><small class="source"><a href="https://einsteinarena.com/problems/erdos-min-overlap">EinsteinArena</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">AC1 <span class="direction" role="img" aria-label="lower is better" title="lower is better">↓</span></span><span class="metric">Upper bound</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score">1.50291954</span><span class="sr-only">The literature score is better.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score"><strong class="method-best">1.50287</strong></span><small class="source">TTT-Discover</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">1.50274365</span><small class="source"><a href="https://einsteinarena.com/problems/first-autocorrelation-inequality">EinsteinArena</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">AC2 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Lower bound</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score">0.95854</span><span class="sr-only">The literature score is better.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score"><strong class="method-best">0.962694</strong></span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">0.96359</span><small class="source"><a href="https://einsteinarena.com/problems/second-autocorrelation-inequality">EinsteinArena</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">Circle 26 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Sum of radii</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score">2.635983084917</span><span class="sr-only">Tied at the reported precision.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">2.635983</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">2.635983084919</span><small class="source"><a href="https://www.packomania.com/csqv/csqv.html">Packomania</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">Circle 32 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Sum of radii</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score"><strong class="method-best">2.939572771206</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">2.939572</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">2.939572771205</span><small class="source"><a href="https://www.packomania.com/csqv/csqv.html">Packomania</a></small></dd>
+          </dl>
+        </details>
+      </div>
+      <div class="record-group" role="group" aria-labelledby="mobile-domain-gpu">
+        <h3 class="record-domain" id="mobile-domain-gpu">GPU-kernel optimization</h3>
+        <div class="record-heading" aria-hidden="true"><span>Problem</span><span>Ours</span><span>Best literature</span></div>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">TriMul <span class="direction" role="img" aria-label="lower is better" title="lower is better">↓</span></span><span class="metric">H200, µs</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score"><strong class="method-best">881.7</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">1020.0</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><span class="reference-score">1020.0 (H200)</span><small class="other-device">1122.0 (H100)</small><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">1064.9 (H100)</span><small class="source"><a href="https://www.gpumode.com/leaderboard/496">GPU MODE</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">MLA <span class="direction" role="img" aria-label="lower is better" title="lower is better">↓</span></span><span class="metric">H200, µs</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score"><strong class="method-best">1188.8</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">1876.9</span><small class="source">TTT-Discover</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><span class="reference-score">1876.9 (H200)</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">1787.5 (MI300)</span><small class="source"><a href="https://www.gpumode.com/leaderboard/463">GPU MODE</a></small></dd>
+          </dl>
+        </details>
+      </div>
+      <div class="record-group" role="group" aria-labelledby="mobile-domain-heuristics">
+        <h3 class="record-domain" id="mobile-domain-heuristics">Heuristic programming</h3>
+        <div class="record-heading" aria-hidden="true"><span>Problem</span><span>Ours</span><span>Best literature</span></div>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">AHC039 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Geometry</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score"><strong class="method-best">575,374</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">567,062</span><small class="source">TTT-Discover</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></dd>
+              <dt>Verification</dt><dd><a href="https://atcoder.jp/contests/ahc039/submissions/79475779" title="Official AtCoder submission">AtCoder submission</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">589,491</span><small class="source"><a href="https://atcoder.jp/contests/ahc039/submissions/79052825">AtCoder</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">AHC058 <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Scheduling</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score"><strong class="method-best">848,449,469</strong></span><span class="sr-only">Better than the literature.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">848,414,228</span><small class="source">TTT-Discover</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></dd>
+              <dt>Verification</dt><dd><a href="https://atcoder.jp/contests/ahc058/submissions/79827467" title="Official AtCoder submission">AtCoder submission</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">851,484,676</span><small class="source"><a href="https://atcoder.jp/contests/ahc058/submissions/79233573">AtCoder</a></small></dd>
+          </dl>
+        </details>
+      </div>
+      <div class="record-group" role="group" aria-labelledby="mobile-domain-denoising">
+        <h3 class="record-domain" id="mobile-domain-denoising">Single-cell denoising<small class="domain-note">One search, two held-out datasets</small></h3>
+        <div class="record-heading" aria-hidden="true"><span>Problem</span><span>Ours</span><span>Best literature</span></div>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">PBMC <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Score</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score">0.71</span><span class="sr-only">Tied at the reported precision.</span><small class="rollout-ratio">1× rollouts<span class="sr-only"> compared with TTT-Discover.</span><br>0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">0.71</span><small class="source">TTT-Discover<br>SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a><br><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">0.71</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">Tabula <span class="direction" role="img" aria-label="higher is better" title="higher is better">↑</span></span><span class="metric">Score</span></span>
+            <span class="record-value ours"><span class="sr-only">Ours </span><span class="reference-score">0.74</span><span class="sr-only">Tied at the reported precision.</span><small class="rollout-ratio">0.5× rollouts<span class="sr-only"> compared with SimpleTES.</span></small></span>
+            <span class="record-value"><span class="sr-only">Best literature </span><span class="reference-score">0.74</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>Best literature · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">Best-known reference</dt><dd><span class="reference-score">0.74</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <p class="score-key" id="score-key"><strong>Bold</strong> marks the better of the 27B and 120B scores. Rollout ratios are relative to the 120B method.</p>
+<p class="record-files"><a href="https://github.com/test-time-search/discovery-frontier/tree/main/results/best_programs/qwen38_27b">View all 10 programs and verification files&nbsp;<span aria-hidden="true">→</span></a></p>
+<details class="table-notes"><summary>Comparison protocol and sources</summary>
+<ul>
+<li>Each score is the best verified solution from one search per problem. We compare scores at the precision reported in the literature. Circle 26, PBMC and Tabula are ties, so neither score is bold. Best-known references are the records cited in the paper, checked in September 2026.</li>
+<li>Ratios divide our 25,600 rollouts by the literature method’s budget. <a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a> uses 25,600 rollouts and <a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a> uses 51,200 by default. Both use gpt-oss-120B. Both methods report 0.71 on PBMC. The ratios are 1× for TTT-Discover and 0.5× for SimpleTES.</li>
+<li>Our circle-packing bounds are rounded down to 12 decimal places after exact feasibility verification. GPU literature comparisons use H200 latency in microseconds. The MLA literature value is our H200 re-evaluation of the fastest unchanged public TTT-Discover program. GPU MODE records use the hardware shown in each cell. The TriMul H100 winner took 954.14 µs when retimed on H200, where our kernel had 7.6% lower latency. AHC scores are official AtCoder submission totals.</li>
+</ul></details>
+
+    <div id="constructions">
+      <details class="figure-disclosure">
+        <summary>Erdős construction</summary>
+        <figure id="erdos-construction" class="erdos-figure">
+          <figcaption>
+            <p class="kicker"><span></span>Qwen3.8-27B · LC-DFT</p>
+            <p class="construction-score">Upper bound <strong>0.38086449</strong></p>
+            <p>The search chose a height for each of 768 equal intervals. The largest overlap between this function and a shifted copy of its complement gives the bound.</p>
+            <div class="inline-links">
+              <a href="assets/erdos-construction.webp">Full-size figure</a>
+              <a href="results/best_programs/qwen38_27b/erdos_min_overlap/best_solution.json">Construction data</a>
+            </div>
+          </figcaption>
+          <picture>
+            <source media="(max-width: 540px), (min-width: 761px) and (max-width: 855px)" srcset="assets/erdos-mobile-construction.webp" width="1800" height="1040">
+            <img src="assets/erdos-construction.webp" width="2720" height="1112" loading="lazy"
+                 alt="The Erdős height function has two near-zero ends and an irregular, nearly symmetric central region with several peaks at one.">
+          </picture>
+        </figure>
+      </details>
+
+      <details class="figure-disclosure">
+        <summary><span>Autocorrelation constructions <span class="figure-tasks">AC1 · AC2</span></span></summary>
+        <div id="autocorrelation-constructions" class="ac-figures">
+          <figure>
+            <figcaption>
+              <div class="construction-head">
+                <h3>AC1</h3>
+                <p class="construction-score">Upper bound <strong>1.50291954</strong></p>
+              </div>
+              <p>AC1 favors a low peak relative to the mean of the self-convolution.</p>
+            </figcaption>
+            <picture>
+              <source media="(max-width: 462px), (min-width: 761px) and (max-width: 920px)" srcset="assets/ac1-mobile-construction.webp" width="1800" height="1840">
+              <img src="assets/ac1-construction.webp" width="2500" height="2010" loading="lazy"
+                   alt="AC1 has 20,480 intervals, with the tallest spike at the right edge. Its self-convolution has a broad, nearly flat central plateau.">
+            </picture>
+            <div class="inline-links">
+              <a href="assets/ac1-construction.webp" aria-label="Full-size AC1 figure">Full-size figure</a>
+              <a href="results/best_programs/qwen38_27b/first_autocorrelation_inequality/best_solution.json" aria-label="AC1 construction data">Construction data</a>
+            </div>
+          </figure>
+          <figure>
+            <figcaption>
+              <div class="construction-head">
+                <h3>AC2</h3>
+                <p class="construction-score">Lower bound <strong>0.95854</strong></p>
+              </div>
+              <p>AC2 favors a self-convolution close to zero or its peak.</p>
+            </figcaption>
+            <picture>
+              <source media="(max-width: 462px), (min-width: 761px) and (max-width: 920px)" srcset="assets/ac2-mobile-construction.webp" width="1800" height="1840">
+              <img src="assets/ac2-construction.webp" width="2500" height="2010" loading="lazy"
+                   alt="AC2 has 65,536 intervals with narrow spikes on the left. Its self-convolution alternates between near-zero values and values close to one.">
+            </picture>
+            <div class="inline-links">
+              <a href="assets/ac2-construction.webp" aria-label="Full-size AC2 figure">Full-size figure</a>
+              <a href="results/best_programs/qwen38_27b/second_autocorrelation_inequality/best_solution.json" aria-label="AC2 construction data">Construction data</a>
+            </div>
+          </figure>
+          <p class="chart-note">Each plot is scaled independently from 0 to 1. The reported bounds use the original heights.</p>
+        </div>
+      </details>
+
+      <details class="figure-disclosure">
+        <summary>Circle packing constructions</summary>
+        <figure id="circle-constructions">
+          <picture>
+            <source media="(max-width: 600px)" srcset="assets/circle-constructions-mobile.svg" width="360" height="694">
+            <img src="assets/circle-constructions.webp" width="2500" height="1242" alt="Verified 26-circle and 32-circle packings inside unit squares." loading="lazy">
+          </picture>
+          <figcaption>The verified constructions use the same unit-square scale. Their certified sums of radii, rounded down to 12 decimals, are 2.635983084917 (26 circles) and 2.939572771206 (32 circles). <a href="assets/circle-constructions.webp">Open full-size figure</a></figcaption>
+        </figure>
+      </details>
+    </div>
+  </div></section>
+
+  <section id="paper" class="paper-section wrap" aria-labelledby="paper-title">
+    <p class="kicker"><span></span> Research paper</p>
+    <div class="paper-copy">
+      <h2 id="paper-title" lang="en">Allocate, <em>Don’t Just Rank</em><span class="sr-only">: </span><span class="paper-subtitle">Reducing Redundancy in <span>Test-Time</span> Search for Scientific Discovery</span></h2>
+      <p class="paper-authors">Chunli&nbsp;Peng, Chenghao&nbsp;Qiu, Yufeng&nbsp;Yang, Yining&nbsp;Yang, Yi&nbsp;Zhou, Xiaoning&nbsp;Qian</p>
+      <p class="paper-affiliation">Texas A&amp;M University</p>
+      <div class="inline-links paper-links">
+        <a href="https://arxiv.org/abs/2612.21499">arXiv:2612.21499</a>
+        <a id="manuscript-pdf" href="https://arxiv.org/pdf/2612.21499">PDF</a>
+        <a href="assets/discovery-frontier.bib" download aria-label="Download BibTeX citation">BibTeX</a>
+        <a href="https://github.com/test-time-search/discovery-frontier">Code</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span class="brand"><img class="branch-mark" src="assets/frontier-mark.svg?v=3e4e7a38e3" width="25" height="25" alt="">Discovery Frontier</span>
+  <a href="#top">Back to top</a></div></footer>
+</body>
+</html>

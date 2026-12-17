@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfbfa">
+  <meta name="description" content="哪些解值得放在同一批里探索？通过短片和 Erdős 最小重叠问题的真实搜索轨迹，了解 Discovery Frontier 在十个科学发现问题上的结果。">
+  <title>Discovery Frontier · 面向科学发现的测试时搜索</title>
+  <link rel="canonical" href="https://test-time-search.github.io/discovery-frontier/zh/">
+  <link rel="alternate" hreflang="en" href="https://test-time-search.github.io/discovery-frontier/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://test-time-search.github.io/discovery-frontier/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://test-time-search.github.io/discovery-frontier/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Discovery Frontier">
+  <meta property="og:description" content="下一轮搜索，哪些解值得一起探索？观看配有中文字幕的 Discovery Frontier 短片，阅读论文《Allocate, Don’t Just Rank》。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://test-time-search.github.io/discovery-frontier/zh/">
+  <meta property="og:image" content="https://test-time-search.github.io/discovery-frontier/assets/discovery-frontier-share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="Discovery Frontier，面向科学发现的测试时搜索。哪些解值得一起探索？">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://test-time-search.github.io/discovery-frontier/assets/discovery-frontier-share.png">
+  <meta name="twitter:image:alt" content="Discovery Frontier，面向科学发现的测试时搜索。哪些解值得一起探索？">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../assets/frontier-mark.svg?v=3e4e7a38e3">
+  <link rel="stylesheet" href="../assets/frontier.css?v=160570e2bd">
+  <script src="../assets/frontier.js?v=36dd71fea2" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header class="masthead"><div class="wrap header-row">
+  <a class="brand" href="#top"><img class="branch-mark" src="../assets/frontier-mark.svg?v=3e4e7a38e3" width="25" height="25" alt="">Discovery Frontier</a>
+  <nav aria-label="主导航">
+    <a class="nav-film" href="#film" aria-controls="film"><span class="play-mark" aria-hidden="true"></span>影片</a>
+    <a href="#batch-selection">方法</a>
+    <a href="#erdos-search">案例</a>
+    <a href="#results-27b">结果</a>
+    <a href="https://arxiv.org/abs/2612.21499">论文</a>
+  </nav>
+  <div class="nav-links">
+    <a class="nav-lang" href="../" lang="en" hreflang="en">English</a>
+    <a class="nav-code" href="https://github.com/test-time-search/discovery-frontier" aria-label="在 GitHub 上查看代码">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</div></header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="kicker"><span></span>测试时搜索</p>
+      <h1 id="hero-title">Discovery<br><em>Frontier</em></h1>
+      <p class="intro">面向科学发现的测试时搜索框架。</p>
+      <p class="hero-detail">AI 模型可以从多个已有解出发并行搜索。排名靠前的解，可能都源于同一个想法。</p>
+      <a class="watch-film" href="#film" aria-controls="film">
+        <span class="film-question">下一轮搜索，<br>哪些解值得<em>一起探索？</em></span>
+        <span class="film-action">
+          <span class="film-play" aria-hidden="true"><span class="play-mark"></span></span>观看影片 <time datetime="PT1M54.25S">1:54</time>
+        </span>
+      </a>
+      <a class="hero-reproduce" href="https://github.com/test-time-search/discovery-frontier/blob/main/README.zh-CN.md#运行单步测试">快速上手 <span aria-hidden="true">↗</span></a>
+    </div>
+    <figure id="trimul-search" class="gpu-result" aria-labelledby="trimul-title">
+      <figcaption>
+        <p class="kicker"><span></span> Qwen3.8-27B · NVIDIA H200</p>
+        <h2 id="trimul-title">内核延迟降低 <em>13.6%</em></h2>
+        <p>我们找到的最快 TriMul 内核在 H200 上的延迟为 <strong>881.66 µs</strong>，<a href="https://arxiv.org/html/2604.19341v2">此前文献中的最佳结果</a>为 <strong>1,020.0 µs</strong>。这次搜索只用了该方法默认采样预算的一半。</p>
+      </figcaption>
+      <img class="gpu-chart" width="504" height="277" src="../assets/trimul-h200-latency.svg" alt="TriMul 在第 9、24 和 49 步的延迟分布向右移动，内核运行更快。主峰从 1,149 微秒移到 926 微秒。" fetchpriority="high">
+      <div class="gpu-chart-note">
+        <p>曲线越靠右，内核运行越快。每个峰对应这一步常见的运行时间。星号标出的是第 48 步找到的最快内核。</p>
+        <div class="inline-links">
+          <a href="../assets/trimul-search.png">查看原图</a>
+          <a href="https://github.com/test-time-search/discovery-frontier/blob/main/results/best_programs/qwen38_27b/trimul/best_program.py">内核代码</a>
+          <a href="https://github.com/test-time-search/discovery-frontier/blob/main/results/best_programs/qwen38_27b/trimul/verification.json">计时记录</a>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="film" class="film-section" aria-labelledby="film-title"><div class="wrap film-inner">
+    <div class="film-heading">
+      <h2 id="film-title">Discovery <em>Frontier</em></h2>
+      <p>1:54 · 英文配音 · 中文字幕</p>
+      <div class="film-actions">
+        <a href="../assets/discovery-frontier.mp4?v=84a9c92e84" download="Discovery-Frontier.mp4" aria-label="下载影片" title="下载影片">
+          <span>下载影片</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        </a>
+        <a class="close-film" href="#top" aria-label="关闭影片" title="关闭影片">
+          <span>关闭影片</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="feature-screen">
+      <video id="feature-film" controls playsinline preload="none" poster="../assets/discovery-frontier-poster.jpg?v=4b03b3d6ae" width="1920" height="1080" aria-labelledby="film-title">
+        <source src="../assets/discovery-frontier.mp4?v=84a9c92e84" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="../assets/discovery-frontier.en.vtt?v=a0d141754f">
+        <track kind="subtitles" srclang="zh-Hans" label="简体中文" src="../assets/discovery-frontier.zh-CN.vtt?v=01b35b79ea" default>
+        <a href="../assets/discovery-frontier.mp4?v=84a9c92e84">打开影片（MP4）</a>
+      </video>
+      <button type="button" class="feature-play" aria-label="播放影片，英文配音，中文字幕" aria-controls="feature-film" hidden></button>
+    </div>
+    <p id="film-caption" class="film-caption" aria-hidden="true" hidden></p>
+    <div class="film-chapters" role="group" aria-label="选择章节播放" hidden>
+      <button type="button" data-time="0" aria-controls="feature-film"><span>0:00</span>研究问题</button>
+      <button type="button" data-time="36.792" aria-controls="feature-film"><span>0:37</span>如何选择一批解</button>
+      <button type="button" data-time="64.083" aria-controls="feature-film"><span>1:04</span>Erdős 第 34 步</button>
+      <button type="button" data-time="87.583" aria-controls="feature-film"><span>1:28</span>H200 上的 TriMul</button>
+    </div>
+  </div></section>
+
+  <section id="batch-selection" class="allocation-section" aria-labelledby="allocation-title"><div class="wrap allocation-layout">
+    <div class="allocation-copy">
+      <p class="kicker"><span></span>批次选择</p>
+      <h2 id="allocation-title">为什么要看<em>共同祖先？</em></h2>
+      <p>模型可以从已有的解出发继续搜索。这样的起点称为<strong>父节点</strong>。DFT 取出每组尝试中的最佳结果，与搜索过程中的历史结果比较，估计继续探索这个父节点的潜力。</p>
+      <p>有共同祖先的父节点可能引出相似的思路。<strong>LC-DFT</strong> 保留 DFT 的评分，再根据共同祖先估计新加入的解与已选的解有多大重叠。</p>
+      <p class="method-note">在 Qwen3-8B 的 9 个问题中，LC-DFT 在 6 个问题上的平均得分优于 DFT。在两项 GPU 任务上，DFT 找到的内核更快。<a href="#paper" data-paper-page="8">查看方法对比</a></p>
+    </div>
+    <figure class="allocation-figure" aria-label="批次选择">
+      <video id="batch-animation" muted playsinline preload="none" controls poster="../assets/batch-choice-poster.png" data-mobile-poster="../assets/batch-choice-mobile-poster.png" aria-label="共同祖先如何影响第三个名额的选择" aria-describedby="allocation-caption">
+        <source media="(max-width: 600px)" src="../assets/batch-choice-mobile.mp4" type="video/mp4">
+        <source src="../assets/batch-choice.mp4" type="video/mp4">
+        <a href="../assets/batch-choice.mp4">打开批次选择动画</a>
+      </video>
+      <figcaption>
+        <p id="allocation-caption">前两个名额已经给了 s₁ 和 s₂。按分数，接下来该选 s₃，但它和 s₁ 有共同祖先。斜线标出了两者可能探索到的重叠区域。换成 s₄，就有机会探索前两个解很少触及的金色区域。</p>
+        <div class="animation-actions" hidden>
+          <button type="button" id="batch-toggle" aria-controls="batch-animation" data-pause="暂停动画"><span class="animation-icon" aria-hidden="true"></span><span class="toggle-text">播放动画</span></button>
+          <button type="button" id="batch-replay" aria-controls="batch-animation"><span class="replay-icon" aria-hidden="true">↺</span>重播</button>
+        </div>
+      </figcaption>
+    </figure>
+  </div></section>
+
+  <section id="erdos-search" class="trajectory-section" aria-labelledby="erdos-title"><div class="wrap allocation-layout">
+    <div class="allocation-copy">
+      <p class="kicker"><span></span>Erdős 最小重叠问题</p>
+      <h2 id="erdos-title">突破出现在<em>第 34 步</em></h2>
+      <p>连续六步，最佳上界几乎没有变化。随后，谱系覆盖（LC）把 8 个名额中的一个给了按 DFT 评分<strong>排在第 18 位</strong>的父节点。</p>
+      <p>每个父节点各有 64 次尝试。<strong>512 次尝试中只有 3 次</strong>改进了上界，全部来自这个父节点。如果只选排名前八的解，就会错过它。</p>
+      <p class="bound-change"><span>最佳上界</span><span>0.38095875 <span aria-hidden="true">→</span><span class="sr-only">降至</span><em>0.38095711</em></span></p>
+    </div>
+    <figure class="trajectory-figure">
+      <div class="figure-head"><span class="figure-type">搜索轨迹</span><span class="figure-id">Qwen3-8B · LC-DFT · repB</span></div>
+      <video id="tree-film" controls muted playsinline preload="none" poster="../assets/erdos-lineage-abc-poster.png?v=d094f1a51d" aria-label="Erdős 搜索轨迹" aria-describedby="trajectory-caption">
+        <source src="../assets/erdos-lineage-abc.mp4?v=11b0c9442e" type="video/mp4">
+        <a href="../assets/erdos-lineage-abc.mp4?v=11b0c9442e">打开搜索轨迹</a>
+      </video>
+      <figcaption class="figure-foot">
+        <p id="trajectory-caption">在 A 处，搜索进展放缓。到了 B 处，另一个阶梯形状家族（C7）的后代刷新了最佳上界。在 C 处，连续几步选中同一个父节点，上界再次降低。</p>
+        <div class="tree-actions">
+          <div class="animation-actions" hidden>
+            <button class="film-control" type="button" aria-controls="tree-film" data-pause="暂停动画"><span class="animation-icon" aria-hidden="true"></span><span class="toggle-text">播放动画</span></button>
+            <button type="button" id="tree-replay" aria-controls="tree-film"><span class="replay-icon" aria-hidden="true">↺</span>重播</button>
+          </div>
+          <a class="trajectory-link" href="../results/current_dashboard/search_tree/runs/qwen3_8b_trTrue_erdos_seed42_full_max_reverse_centered_sigmoid_v1_full_source_repB_20260915T1105Z_4f4b2a79/index.html#rollout=34&amp;phase=attempt_final">回看第 34 步的搜索树 <span aria-hidden="true">→</span></a>
+        </div>
+      </figcaption>
+    </figure>
+  </div></section>
+
+  <section id="results-27b" class="results-section" aria-labelledby="results-27b-title"><div class="wrap">
+    <div class="section-intro"><div><p class="kicker"><span></span> Qwen3.8-27B</p><h2 id="results-27b-title">搜索找到的最佳解</h2></div>
+      <p>LC-DFT <strong>每个问题只搜索一次</strong>，采样次数不超过对应的 120B 方法。<strong>10 个问题中有 8 个</strong>达到或超过了文献中的最佳可比结果。</p></div>
+    <p class="packing-result">在 <strong>Circle 32</strong> 中，我们精确验证了圆的排列满足全部约束，再将半径之和向下取整到小数点后 12 位。得到的下界 <strong>2.939572771206</strong> 仍严格高于 Packomania 公布的 2.939572771205。</p>
+    <div class="table-scroll desktop-records" role="region" aria-label="Qwen3.8-27B 搜索结果" tabindex="0">
+      <table class="results-table" aria-describedby="score-key">
+        <caption class="sr-only">Qwen3.8-27B 验证通过的最佳解与 120B 文献结果对比，另列已知最佳纪录。</caption>
+        <thead><tr>
+          <th scope="col">领域</th>
+          <th scope="col">问题</th>
+          <th scope="col" class="ours">本方法</th>
+          <th scope="col">文献最佳 · 120B</th>
+          <th scope="col" class="external-reference">已知最佳参考值</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="5" class="domain"><span>数学</span>构造</th>
+            <th scope="row"><span class="task-name">Erdős <span class="direction" role="img" aria-label="越低越好" title="越低越好">↓</span></span><span class="metric">上界</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best">0.38086449</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></td>
+            <td><span class="reference-score">0.380868</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">0.38085857</span><small class="source"><a href="https://einsteinarena.com/problems/erdos-min-overlap">EinsteinArena</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">AC1 <span class="direction" role="img" aria-label="越低越好" title="越低越好">↓</span></span><span class="metric">上界</span></th>
+            <td class="ours"><span class="reference-score">1.50291954</span><span class="sr-only">文献结果更优。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span></small></td>
+            <td><span class="reference-score"><strong class="method-best">1.50287</strong></span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></td>
+            <td class="external-reference"><span class="reference-score">1.50274365</span><small class="source"><a href="https://einsteinarena.com/problems/first-autocorrelation-inequality">EinsteinArena</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">AC2 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">下界</span></th>
+            <td class="ours"><span class="reference-score">0.95854</span><span class="sr-only">文献结果更优。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></td>
+            <td><span class="reference-score"><strong class="method-best">0.962694</strong></span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">0.96359</span><small class="source"><a href="https://einsteinarena.com/problems/second-autocorrelation-inequality">EinsteinArena</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">Circle 26 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">半径之和</span></th>
+            <td class="ours"><span class="reference-score">2.635983084917</span><span class="sr-only">按文献精度并列。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></td>
+            <td><span class="reference-score">2.635983</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">2.635983084919</span><small class="source"><a href="https://www.packomania.com/csqv/csqv.html">Packomania</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">Circle 32 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">半径之和</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best">2.939572771206</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></td>
+            <td><span class="reference-score">2.939572</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">2.939572771205</span><small class="source"><a href="https://www.packomania.com/csqv/csqv.html">Packomania</a></small></td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2" class="domain"><span>GPU 内核</span>优化</th>
+            <th scope="row"><span class="task-name">TriMul <span class="direction" role="img" aria-label="越低越好" title="越低越好">↓</span></span><span class="metric">H200, µs</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best">881.7</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></td>
+            <td><span class="reference-score">1020.0 (H200)</span><small class="other-device">1122.0 (H100)</small><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">1064.9 (H100)</span><small class="source"><a href="https://www.gpumode.com/leaderboard/496">GPU MODE</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">MLA <span class="direction" role="img" aria-label="越低越好" title="越低越好">↓</span></span><span class="metric">H200, µs</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best">1188.8</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span></small></td>
+            <td><span class="reference-score">1876.9 (H200)</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></td>
+            <td class="external-reference"><span class="reference-score">1787.5 (MI300)</span><small class="source"><a href="https://www.gpumode.com/leaderboard/463">GPU MODE</a></small></td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2" class="domain"><span>启发式</span>编程</th>
+            <th scope="row"><span class="task-name">AHC039 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">几何</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best"><a href="https://atcoder.jp/contests/ahc039/submissions/79475779" title="AtCoder 官方提交记录">575,374</a></strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span></small></td>
+            <td><span class="reference-score">567,062</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></td>
+            <td class="external-reference"><span class="reference-score">589,491</span><small class="source"><a href="https://atcoder.jp/contests/ahc039/submissions/79052825">AtCoder</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">AHC058 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">调度</span></th>
+            <td class="ours"><span class="reference-score"><strong class="method-best"><a href="https://atcoder.jp/contests/ahc058/submissions/79827467" title="AtCoder 官方提交记录">848,449,469</a></strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span></small></td>
+            <td><span class="reference-score">848,414,228</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></td>
+            <td class="external-reference"><span class="reference-score">851,484,676</span><small class="source"><a href="https://atcoder.jp/contests/ahc058/submissions/79233573">AtCoder</a></small></td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2" class="domain"><span>单细胞</span>去噪<small class="domain-note">一次搜索，两个独立测试集</small></th>
+            <th scope="row"><span class="task-name">PBMC <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">去噪得分</span></th>
+            <td class="ours"><span class="reference-score">0.71</span><span class="sr-only">按文献精度并列。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span><br>采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></td>
+            <td><span class="reference-score">0.71</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a><br><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">0.71</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="task-name">Tabula <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">去噪得分</span></th>
+            <td class="ours"><span class="reference-score">0.74</span><span class="sr-only">按文献精度并列。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></td>
+            <td><span class="reference-score">0.74</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+            <td class="external-reference"><span class="reference-score">0.74</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="mobile-records">
+      <div class="record-group" role="group" aria-labelledby="mobile-domain-math">
+        <h3 class="record-domain" id="mobile-domain-math">数学构造</h3>
+        <div class="record-heading" aria-hidden="true"><span>问题</span><span>本方法</span><span>文献最佳</span></div>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">Erdős <span class="direction" role="img" aria-label="越低越好" title="越低越好">↓</span></span><span class="metric">上界</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score"><strong class="method-best">0.38086449</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">0.380868</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">0.38085857</span><small class="source"><a href="https://einsteinarena.com/problems/erdos-min-overlap">EinsteinArena</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">AC1 <span class="direction" role="img" aria-label="越低越好" title="越低越好">↓</span></span><span class="metric">上界</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score">1.50291954</span><span class="sr-only">文献结果更优。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score"><strong class="method-best">1.50287</strong></span><small class="source">TTT-Discover</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">1.50274365</span><small class="source"><a href="https://einsteinarena.com/problems/first-autocorrelation-inequality">EinsteinArena</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">AC2 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">下界</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score">0.95854</span><span class="sr-only">文献结果更优。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score"><strong class="method-best">0.962694</strong></span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">0.96359</span><small class="source"><a href="https://einsteinarena.com/problems/second-autocorrelation-inequality">EinsteinArena</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">Circle 26 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">半径之和</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score">2.635983084917</span><span class="sr-only">按文献精度并列。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">2.635983</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">2.635983084919</span><small class="source"><a href="https://www.packomania.com/csqv/csqv.html">Packomania</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">Circle 32 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">半径之和</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score"><strong class="method-best">2.939572771206</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">2.939572</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">2.939572771205</span><small class="source"><a href="https://www.packomania.com/csqv/csqv.html">Packomania</a></small></dd>
+          </dl>
+        </details>
+      </div>
+      <div class="record-group" role="group" aria-labelledby="mobile-domain-gpu">
+        <h3 class="record-domain" id="mobile-domain-gpu">GPU 内核优化</h3>
+        <div class="record-heading" aria-hidden="true"><span>问题</span><span>本方法</span><span>文献最佳</span></div>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">TriMul <span class="direction" role="img" aria-label="越低越好" title="越低越好">↓</span></span><span class="metric">H200, µs</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score"><strong class="method-best">881.7</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">1020.0</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><span class="reference-score">1020.0 (H200)</span><small class="other-device">1122.0 (H100)</small><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">1064.9 (H100)</span><small class="source"><a href="https://www.gpumode.com/leaderboard/496">GPU MODE</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">MLA <span class="direction" role="img" aria-label="越低越好" title="越低越好">↓</span></span><span class="metric">H200, µs</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score"><strong class="method-best">1188.8</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">1876.9</span><small class="source">TTT-Discover</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><span class="reference-score">1876.9 (H200)</span><small class="source"><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></small></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">1787.5 (MI300)</span><small class="source"><a href="https://www.gpumode.com/leaderboard/463">GPU MODE</a></small></dd>
+          </dl>
+        </details>
+      </div>
+      <div class="record-group" role="group" aria-labelledby="mobile-domain-heuristics">
+        <h3 class="record-domain" id="mobile-domain-heuristics">启发式编程</h3>
+        <div class="record-heading" aria-hidden="true"><span>问题</span><span>本方法</span><span>文献最佳</span></div>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">AHC039 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">几何</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score"><strong class="method-best">575,374</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">567,062</span><small class="source">TTT-Discover</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></dd>
+              <dt>验证</dt><dd><a href="https://atcoder.jp/contests/ahc039/submissions/79475779" title="AtCoder 官方提交记录">AtCoder 提交记录</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">589,491</span><small class="source"><a href="https://atcoder.jp/contests/ahc039/submissions/79052825">AtCoder</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">AHC058 <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">调度</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score"><strong class="method-best">848,449,469</strong></span><span class="sr-only">优于文献结果。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">848,414,228</span><small class="source">TTT-Discover</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a></dd>
+              <dt>验证</dt><dd><a href="https://atcoder.jp/contests/ahc058/submissions/79827467" title="AtCoder 官方提交记录">AtCoder 提交记录</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">851,484,676</span><small class="source"><a href="https://atcoder.jp/contests/ahc058/submissions/79233573">AtCoder</a></small></dd>
+          </dl>
+        </details>
+      </div>
+      <div class="record-group" role="group" aria-labelledby="mobile-domain-denoising">
+        <h3 class="record-domain" id="mobile-domain-denoising">单细胞去噪<small class="domain-note">一次搜索，两个独立测试集</small></h3>
+        <div class="record-heading" aria-hidden="true"><span>问题</span><span>本方法</span><span>文献最佳</span></div>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">PBMC <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">得分</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score">0.71</span><span class="sr-only">按文献精度并列。</span><small class="rollout-ratio">采样量 1×<span class="sr-only">（相对 TTT-Discover）</span><br>采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">0.71</span><small class="source">TTT-Discover<br>SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a><br><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">0.71</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></dd>
+          </dl>
+        </details>
+        <details class="record">
+          <summary>
+            <span class="record-task"><span class="task-name">Tabula <span class="direction" role="img" aria-label="越高越好" title="越高越好">↑</span></span><span class="metric">得分</span></span>
+            <span class="record-value ours"><span class="sr-only">本方法</span><span class="reference-score">0.74</span><span class="sr-only">按文献精度并列。</span><small class="rollout-ratio">采样量 0.5×<span class="sr-only">（相对 SimpleTES）</span></small></span>
+            <span class="record-value"><span class="sr-only">文献最佳</span><span class="reference-score">0.74</span><small class="source">SimpleTES</small></span>
+          </summary>
+          <dl class="record-facts">
+              <dt>文献最佳 · 120B</dt><dd><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></dd>
+              <dt class="external-reference">已知最佳参考值</dt><dd><span class="reference-score">0.74</span><small class="source"><a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a></small></dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+    <p class="score-key" id="score-key"><strong>粗体</strong>标出 27B 和 120B 中更优的结果。采样量以对应的 120B 方法为基准。</p>
+<p class="record-files"><a href="https://github.com/test-time-search/discovery-frontier/tree/main/results/best_programs/qwen38_27b">查看全部 10 份最佳程序和验证材料 <span aria-hidden="true">→</span></a></p>
+<details class="table-notes"><summary>比较方法与数据来源</summary>
+<ul>
+<li>每个问题取一次搜索中通过验证的最佳解。比较时沿用文献报告的精度，因此 Circle 26、PBMC 和 Tabula 均为并列，双方都不加粗。最右列列出论文引用的已知最佳纪录，核对时间为 2026 年 9 月。</li>
+<li>采样量的倍数等于我们的 25,600 次采样除以文献方法的采样预算。<a href="https://arxiv.org/abs/2601.16175v2">TTT-Discover</a> 的预算为 25,600 次，<a href="https://arxiv.org/abs/2604.19341v2">SimpleTES</a> 的默认预算为 51,200 次。两者都使用 gpt-oss-120B，在 PBMC 上的得分均为 0.71。因此，我们的采样量分别是 TTT-Discover 的 1 倍和 SimpleTES 的 0.5 倍。</li>
+<li>圆形装填的下界经过精确可行性验证，并向下取整至小数点后 12 位。GPU 任务按 H200 上的延迟（微秒）与文献比较。MLA 的文献值来自我们在 H200 上对 TTT-Discover 最快公开程序的原样复测。GPU MODE 纪录使用表中注明的硬件。TriMul 的 H100 榜首程序耗时 954.14 µs（在 H200 上复测），我们的内核延迟比它低 7.6%。AHC 得分为 AtCoder 官方提交总分。</li>
+</ul></details>
+
+    <div id="constructions">
+      <details class="figure-disclosure">
+        <summary>Erdős 构造</summary>
+        <figure id="erdos-construction" class="erdos-figure">
+          <figcaption>
+            <p class="kicker"><span></span>Qwen3.8-27B · LC-DFT</p>
+            <p class="construction-score">上界 <strong>0.38086449</strong></p>
+            <p>搜索为 768 个等长区间分别确定高度。将所得阶梯函数的补函数平移，取两者重叠面积的最大值，就得到这个上界。</p>
+            <div class="inline-links">
+              <a href="../assets/erdos-construction.webp">查看原图</a>
+              <a href="../results/best_programs/qwen38_27b/erdos_min_overlap/best_solution.json">构造数据</a>
+            </div>
+          </figcaption>
+          <picture>
+            <source media="(max-width: 540px), (min-width: 761px) and (max-width: 855px)" srcset="../assets/erdos-mobile-construction.webp" width="1800" height="1040">
+            <img src="../assets/erdos-construction.webp" width="2720" height="1112" loading="lazy"
+                 alt="Erdős 阶梯函数两端的高度接近零，中间区域形状不规则但近似对称，多个峰的高度达到 1。">
+          </picture>
+        </figure>
+      </details>
+
+      <details class="figure-disclosure">
+        <summary><span>自相关问题的构造 <span class="figure-tasks">AC1 · AC2</span></span></summary>
+        <div id="autocorrelation-constructions" class="ac-figures">
+          <figure>
+            <figcaption>
+              <div class="construction-head">
+                <h3>AC1</h3>
+                <p class="construction-score">上界 <strong>1.50291954</strong></p>
+              </div>
+              <p>AC1 要让自卷积的峰值相对于均值尽可能低。</p>
+            </figcaption>
+            <picture>
+              <source media="(max-width: 462px), (min-width: 761px) and (max-width: 920px)" srcset="../assets/ac1-mobile-construction.webp" width="1800" height="1840">
+              <img src="../assets/ac1-construction.webp" width="2500" height="2010" loading="lazy"
+                   alt="AC1 构造有 20,480 个区间，最高的尖峰位于右边缘。自卷积的中央有一段宽阔而平坦的平台。">
+            </picture>
+            <div class="inline-links">
+              <a href="../assets/ac1-construction.webp" aria-label="查看 AC1 原图">查看原图</a>
+              <a href="../results/best_programs/qwen38_27b/first_autocorrelation_inequality/best_solution.json" aria-label="AC1 构造数据">构造数据</a>
+            </div>
+          </figure>
+          <figure>
+            <figcaption>
+              <div class="construction-head">
+                <h3>AC2</h3>
+                <p class="construction-score">下界 <strong>0.95854</strong></p>
+              </div>
+              <p>AC2 要让自卷积的取值尽量靠近零或峰值。</p>
+            </figcaption>
+            <picture>
+              <source media="(max-width: 462px), (min-width: 761px) and (max-width: 920px)" srcset="../assets/ac2-mobile-construction.webp" width="1800" height="1840">
+              <img src="../assets/ac2-construction.webp" width="2500" height="2010" loading="lazy"
+                   alt="AC2 构造有 65,536 个区间，左侧有多个窄尖峰。自卷积交替接近 0 和 1。">
+            </picture>
+            <div class="inline-links">
+              <a href="../assets/ac2-construction.webp" aria-label="查看 AC2 原图">查看原图</a>
+              <a href="../results/best_programs/qwen38_27b/second_autocorrelation_inequality/best_solution.json" aria-label="AC2 构造数据">构造数据</a>
+            </div>
+          </figure>
+          <p class="chart-note">每幅图都单独缩放到 0 至 1 的范围。上、下界按原始高度计算。</p>
+        </div>
+      </details>
+
+      <details class="figure-disclosure">
+        <summary>圆形装填构造</summary>
+        <figure id="circle-constructions">
+          <picture>
+            <source media="(max-width: 600px)" srcset="../assets/circle-constructions-mobile.svg" width="360" height="694">
+            <img src="../assets/circle-constructions.webp" width="2500" height="1242" alt="在单位正方形中放置 26 个圆和 32 个圆的两组构造，都已通过验证。" loading="lazy">
+          </picture>
+          <figcaption>两组构造均在单位正方形内，采用相同比例。经过验证并向下取整至小数点后 12 位，半径之和的下界分别为 2.635983084917（26 个圆）和 2.939572771206（32 个圆）。<a href="../assets/circle-constructions.webp">查看原图</a></figcaption>
+        </figure>
+      </details>
+    </div>
+  </div></section>
+
+  <section id="paper" class="paper-section wrap" aria-labelledby="paper-title">
+    <p class="kicker"><span></span>研究论文</p>
+    <div class="paper-copy">
+      <h2 id="paper-title" lang="en">Allocate, <em>Don’t Just Rank</em><span class="sr-only">: </span><span class="paper-subtitle">Reducing Redundancy in <span>Test-Time</span> Search for Scientific Discovery</span></h2>
+      <p class="paper-authors">Chunli&nbsp;Peng, Chenghao&nbsp;Qiu, Yufeng&nbsp;Yang, Yining&nbsp;Yang, Yi&nbsp;Zhou, Xiaoning&nbsp;Qian</p>
+      <p class="paper-affiliation">Texas A&amp;M University</p>
+      <div class="inline-links paper-links">
+        <a href="https://arxiv.org/abs/2612.21499">arXiv:2612.21499</a>
+        <a id="manuscript-pdf" href="https://arxiv.org/pdf/2612.21499">PDF</a>
+        <a href="../assets/discovery-frontier.bib" download aria-label="下载 BibTeX 引用">BibTeX</a>
+        <a href="https://github.com/test-time-search/discovery-frontier">代码</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span class="brand"><img class="branch-mark" src="../assets/frontier-mark.svg?v=3e4e7a38e3" width="25" height="25" alt="">Discovery Frontier</span>
+  <a href="#top">返回顶部</a></div></footer>
+</body>
+</html>

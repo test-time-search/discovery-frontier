@@ -1,0 +1,10 @@
+# 100 primary slots plus 6 x 55; each extra node reserves one driver core.
+schema_version: 1
+main_slots: 100
+main_cpus: 224
+main_gpus: 8
+main_memory_mb: 0
+extra_nodes: 6
+extra_cpus: 112
+extra_slots: 55
+extra_memory_mb: 262144

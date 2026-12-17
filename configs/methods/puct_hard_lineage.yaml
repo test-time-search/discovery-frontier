@@ -1,0 +1,11 @@
+schema_version: tt_method_profile_v5
+method_id: puct_hard_lineage
+
+quality:
+  type: puct
+  puct_c: 1.0
+
+allocation:
+  type: ranked_greedy_hard_lineage
+  candidate_pool_policy: full_source
+  lineage_policy: historical_self_ancestor_descendant_exclusion_v1

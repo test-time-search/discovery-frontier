@@ -1,0 +1,11 @@
+schema_version: tt_method_profile_v4
+method_id: dft
+
+quality:
+  type: dft
+  r_target: 64
+  frontier_prior_c: 0.5
+
+allocation:
+  type: ranked_topk
+  candidate_pool_policy: full_source

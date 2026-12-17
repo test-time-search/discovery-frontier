@@ -1,0 +1,54 @@
+{
+  "run_name": "qwen38_27b_trTrue_pancreas_seed42_full_max_reverse_centered_sigmoid_v1_full_source_repA_20261025T0713Z_ef85b6a1",
+  "program_id": "404afb92-c3f5-4f64-abeb-f23158ca6c83",
+  "program_sha256": "192a05e66b2b14ff43bacf2824e94cdc9b5d1d8cb0feccd42c25c99f50a907de",
+  "discovery_rollout_id": 49,
+  "pancreas_online_mse": 0.16359199528423218,
+  "source_held_out_record_sha256": "02db9f2e6d9464e210c741c55bd6b067512c56252069f4ba7299a1e89ca42b5a",
+  "datasets": {
+    "pbmc": {
+      "canonical_name": "tenx_1k_pbmc",
+      "split_protocol": "openproblems_denoising_split_data",
+      "split_seed": 42,
+      "openproblems_reference_metrics": {
+        "no_denoise": {
+          "mse": 0.2709742861388505,
+          "poisson": 0.30119881186779174
+        },
+        "perfect": {
+          "mse": 0.0,
+          "poisson": 0.043644473788624204
+        }
+      },
+      "status": "ok",
+      "score_source": "openproblems_reference_metrics",
+      "mse": 0.1500748980811895,
+      "poisson": 0.04935100404966498,
+      "mse_normalized": 0.4461655376248899,
+      "poisson_normalized": 0.9778433929569973,
+      "score": 0.7120044652909436
+    },
+    "tabula": {
+      "canonical_name": "tabula_muris_senis_lung",
+      "split_protocol": "openproblems_denoising_split_data",
+      "split_seed": 42,
+      "openproblems_reference_metrics": {
+        "no_denoise": {
+          "mse": 0.2621316542808573,
+          "poisson": 0.2068788021487742
+        },
+        "perfect": {
+          "mse": 0.0,
+          "poisson": 0.027010981858243004
+        }
+      },
+      "status": "ok",
+      "score_source": "openproblems_reference_metrics",
+      "mse": 0.1340263779351337,
+      "poisson": 0.02969417062328695,
+      "mse_normalized": 0.48870586307927155,
+      "poisson_normalized": 0.9850824413132381,
+      "score": 0.7368941521962549
+    }
+  }
+}

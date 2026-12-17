@@ -1,0 +1,4 @@
+# Preserve the exact bytes covered by SHA256SUMS on every checkout.
+*.py -text
+*.cpp -text
+*.json -text

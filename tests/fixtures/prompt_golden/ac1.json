@@ -1,0 +1,32 @@
+{
+  "profile": "ac1",
+  "state_case": {
+    "id": "fixture-ac1",
+    "program_id": "program-ac1",
+    "parent_state_id": null,
+    "timestep": 7,
+    "value": -1.507321,
+    "raw_score": 1.507321,
+    "code": "```python\ndef propose_candidate(seed=42, budget_s=1000, **kwargs):\n    return list(height_sequence_1)\n```",
+    "construction": [
+      0.5,
+      0.7,
+      0.2,
+      0.1
+    ],
+    "parent_values": [
+      -1.512844,
+      -1.515992
+    ],
+    "observation": "iter=34 improved incumbent to 1.507321",
+    "metadata": {},
+    "historical_lineage_path_ids_root_to_self": [],
+    "lineage_path_source": "historical_snapshot",
+    "created_at": 0.0
+  },
+  "reference_prompt": "Act as an expert software developer and inequality specialist specializing in creating step functions with certain properties.\n\nYour task is to generate the sequence of non-negative heights of a step function, that minimizes the following evaluation function:\n\n```python\nimport numpy as np\n\ndef evaluate_sequence(sequence: list[float]) -> float:\n    \"\"\"\n    Evaluates a sequence of coefficients with enhanced security checks.\n    Returns np.inf if the input is invalid.\n    \"\"\"\n    # --- Security Checks ---\n\n    # Verify that the input is a list\n    if not isinstance(sequence, list):\n        return np.inf\n\n    # Reject empty lists\n    if not sequence:\n        return np.inf\n\n    # Check each element in the list for validity\n    for x in sequence:\n        # Reject boolean types (as they are a subclass of int) and\n        # any other non-integer/non-float types (like strings or complex numbers).\n        if isinstance(x, bool) or not isinstance(x, (int, float)):\n            return np.inf\n\n        # Reject Not-a-Number (NaN) and infinity values.\n        if np.isnan(x) or np.isinf(x):\n            return np.inf\n\n    # Convert all elements to float for consistency\n    sequence = [float(x) for x in sequence]\n\n    # Protect against negative numbers\n    sequence = [max(0, x) for x in sequence]\n\n    # Protect against numbers that are too large\n    sequence = [min(1000.0, x) for x in sequence]\n\n    n = len(sequence)\n    b_sequence = np.convolve(sequence, sequence)\n    max_b = max(b_sequence)\n    sum_a = np.sum(sequence)\n\n    # Protect against the case where the sum is too close to zero\n    if sum_a < 0.01:\n        return np.inf\n\n    return float(2 * n * max_b / (sum_a**2))\n```\n\nA previous state of the art used the following approach. You can use it as inspiration, but you are not required to use it, and you are encouraged to explore.\n```latex\nStarting from a nonnegative step function $f=(a_0,\\dots,a_{n-1})$ normalized so that $\\sum_j a_j=\\sqrt{2n}$, set $M=\\|f*f\\|_\\infty$. Next compute $g_0=(b_0,\\dots,b_{n-1})$ by solving a linear program, i.e.\\ maximizing $\\sum_j b_j$ subject to $b_j\\ge0$ and $\\|f*g_0\\|_\\infty\\le M$; as is standard, the optimum is attained at an extreme point determined by an active set of binding inequalities, here corresponding to important constraints where the convolution bound $(f*g_0)(x)\\le M$ is tight and limiting. Rescale $g_0$ to match the normalization, $g=\\frac{\\sqrt{2n}}{\\sum_j b_j}g_0$, and update $f\\leftarrow (1-t)f+t g$ for a small $t>0$. Repeating this step produces a sequence with nonincreasing $\\|f*f\\|_\\infty$, and the iteration is continued until it stabilizes.\n```\n\nYour task is to write a search function that searches for the best sequence of coefficients. Your function will have 1000 seconds to run, and after that it has to have returned the best sequence it found. If after 1000 seconds it has not returned anything, it will be terminated with negative infinity points. All numbers in your sequence have to be positive or zero. Larger sequences with 1000s of items often have better attack surface, but too large sequences with 100s of thousands of items may be too slow to search.\n\nYou may code up any search method you want, and you are allowed to call the evaluate_sequence() function as many times as you want. You have access to it, you don't need to code up the evaluate_sequence() function.\n\nYou are iteratively optimizing upper bound.\nHere is the last code we ran:\n```python\ndef propose_candidate(seed=42, budget_s=1000, **kwargs):\n    return list(height_sequence_1)\n```\nHere is the upper bound before and after running the code above (lower is better): 1.512844 -> 1.507321\nTarget: 1.503. Current gap: 0.004321. Further improvements will also be generously rewarded.\n\n--- Previous Program Output ---\niter=34 improved incumbent to 1.507321\n--- End Output ---\nLength of the construction: 4\n\nYou may want to start your search from one of the constructions we have found so far, which you can access through the 'height_sequence_1' global variable. \nHowever, you are encouraged to explore solutions that use other starting points to prevent getting stuck in a local minimum.\n\nReason about how you could further improve this construction.\nIdeally, try to do something different than the above algorithm. Could be using different algorithmic ideas, adjusting your heuristics, adjusting / sweeping your hyperparemeters, etc. \nUnless you make a meaningful improvement, you will not be rewarded.\n\nRules:\n- You must define the `propose_candidate` function as this is what will be invoked.\n- You can use scientific libraries like scipy, numpy, cvxpy[CBC,CVXOPT,GLOP,GLPK,GUROBI,MOSEK,PDLP,SCIP,XPRESS,ECOS], math.\n- You can use up to 2 CPUs.\n- Make all helper functions top level and have no closures from function nesting. Don't use any lambda functions.\n- No filesystem or network IO.\n- Do not import evaluate_sequence yourself. Assume it will already be imported and can be directly invoked.\n- **Print statements**: Use `print()` to log progress, intermediate bounds, timing info, etc. Your output will be shown back to you.\n- Include a short docstring at the top summarizing your algorithm.\n\nMake sure to think and return the final program between ```python and ```.",
+  "source_lines": [
+    "openevolve_adapted/examples/ac_inequalities/prompt_builder.py:build_ac1_prompt",
+    "openevolve_adapted/examples/ac_inequalities/reference.py:AC1_*"
+  ]
+}

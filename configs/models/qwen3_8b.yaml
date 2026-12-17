@@ -1,0 +1,7 @@
+schema_version: tt_model_profile_v1
+model_id: qwen3_8b
+hub_repo_id: Qwen/Qwen3-8B
+local_artifact_name: Qwen3-8B
+model_script_path: scripts/models/qwen3-8B.sh
+renderer_style: qwen3
+support_tier: official

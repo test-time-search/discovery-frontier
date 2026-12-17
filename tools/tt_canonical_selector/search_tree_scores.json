@@ -1,0 +1,65 @@
+[
+  {
+    "id": "erdos_min_overlap",
+    "decimals": 8,
+    "unit": "C5 raw score",
+    "scale": 1
+  },
+  {
+    "id": "first_autocorrelation_inequality",
+    "decimals": 8,
+    "unit": "Native objective",
+    "scale": 1
+  },
+  {
+    "id": "second_autocorrelation_inequality",
+    "decimals": 5,
+    "unit": "Native objective",
+    "scale": 1
+  },
+  {
+    "id": "circle_packing_n26",
+    "decimals": 12,
+    "unit": "Recorded sum of radii",
+    "scale": 1
+  },
+  {
+    "id": "circle_packing_n32",
+    "decimals": 12,
+    "unit": "Recorded sum of radii",
+    "scale": 1
+  },
+  {
+    "id": "ahc039_geometry",
+    "decimals": 0,
+    "unit": "Public mean × 150 · Equivalent total",
+    "scale": 150,
+    "evidence_id": "ahc039"
+  },
+  {
+    "id": "ahc058_scheduling",
+    "decimals": 0,
+    "unit": "Public mean × 150 · Equivalent total",
+    "scale": 150,
+    "evidence_id": "ahc058"
+  },
+  {
+    "id": "trimul",
+    "decimals": 1,
+    "unit": "H200 · latency μs",
+    "scale": 1
+  },
+  {
+    "id": "mla_decode",
+    "decimals": 1,
+    "unit": "GPU latency · μs",
+    "scale": 1,
+    "evidence_id": "mla_decode_nvidia"
+  },
+  {
+    "id": "denoising_pancreas",
+    "decimals": 4,
+    "unit": "Pancreas online MSE",
+    "scale": 1
+  }
+]

@@ -1,0 +1,10 @@
+# Optional supplement for manually repairing a separate denoising evaluator.
+# The installer in scripts/setup_denoising_env.sh builds the full environment
+# and applies both required OpenProblems patches to a dedicated checkout.
+graphtools==2.1.0
+scprep==1.1.0
+anndata==0.12.7
+scanpy==1.11.5
+magic-impute==3.0.0
+git+https://github.com/czbiohub/simscity.git@3fce7384f3f75de567d5f3104cd14514e0dc749f
+git+https://github.com/czbiohub/molecular-cross-validation.git@04d9df0e59a247200153b3ce38952a086169769f

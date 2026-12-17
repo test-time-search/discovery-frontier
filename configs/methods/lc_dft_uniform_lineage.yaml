@@ -1,0 +1,14 @@
+schema_version: tt_method_profile_v4
+method_id: max_reverse_centered_sigmoid_v1_full_source_uniform_lineage
+
+quality:
+  type: dft
+  r_target: 64
+  frontier_prior_c: 0.5
+
+allocation:
+  type: max
+  lineage_weighting: uniform
+  candidate_pool_policy: full_source
+  lambda_policy:
+    type: reverse_centered_sigmoid_v1

@@ -1,0 +1,385 @@
+# Modified from the version distributed with ThetaEvolve for Discovery Frontier.
+import logging
+import os
+import socket
+
+import ray
+from ray.util.placement_group import placement_group
+from ray.util.scheduling_strategies import (
+    NodeAffinitySchedulingStrategy,
+    PlacementGroupSchedulingStrategy,
+)
+
+from .actor_group import RayTrainGroup
+from .rollout import RolloutManager
+
+logger = logging.getLogger(__name__)
+QWEN38_27B_PROVIDER_PATH = (
+    "tools.qwen38_27b_bridge.qwen38_27b_bridge_model_provider"
+)
+
+
+@ray.remote(num_gpus=1, num_cpus=0)
+class InfoActor:
+    def get_ip_and_gpu_id(self):
+        return (
+            ray.util.get_node_ip_address(),
+            ray.get_gpu_ids()[0],
+            ray.get_runtime_context().get_node_id(),
+        )
+
+
+def sort_key(x):
+    index, node_identifier, gpu_id = x
+    # Sort by node IP number and then by GPU ID
+    try:
+        # try to parse it as an IP address.
+        ip_address = node_identifier
+        node_ip_parts = list(map(int, ip_address.split(".")))
+    except ValueError:
+        # Try to resolve the hostname to an IP address.
+        try:
+            ip_address = socket.gethostbyname(node_identifier)
+            node_ip_parts = list(map(int, ip_address.split(".")))
+        except (socket.gaierror, TypeError):
+            # Instead, we convert each character of the original identifier string
+            # to its ASCII value. This provides a stable and consistent numerical
+            # representation that allows for sorting.
+            node_ip_parts = [ord(c) for c in node_identifier]
+
+    return (node_ip_parts, gpu_id)
+
+
+def _placement_group_bundle_spec(num_gpus, *, phased_gpu_verifier=False):
+    cpu_per_bundle = (
+        3.0
+        if phased_gpu_verifier
+        else float(os.environ.get("SLIME_PG_CPU_PER_BUNDLE", "0.5"))
+    )
+    bundles = [{"GPU": 1, "CPU": cpu_per_bundle} for _ in range(num_gpus)]
+    strategy = "STRICT_PACK" if phased_gpu_verifier else "PACK"
+    return bundles, strategy
+
+
+def _qwen38_local_gpu_ordinal(raw_gpu_id, visible_devices):
+    raw = str(raw_gpu_id)
+    if isinstance(raw_gpu_id, float) and raw_gpu_id.is_integer():
+        raw = str(int(raw_gpu_id))
+    if raw in visible_devices:
+        return visible_devices.index(raw)
+    if raw.isdigit() and 0 <= int(raw) < len(visible_devices):
+        # Ray may report local numeric ordinals even when Slurm exposes UUIDs.
+        return int(raw)
+    raise RuntimeError(
+        "Qwen3.8 placement GPU identity is absent from CUDA_VISIBLE_DEVICES: "
+        f"gpu={raw!r} visible={visible_devices}"
+    )
+
+
+def _order_qwen38_bundle_infos(bundle_infos, visible_devices):
+    num_gpus = len(visible_devices)
+    if not num_gpus or len(set(visible_devices)) != num_gpus:
+        raise RuntimeError(
+            "Qwen3.8 requires nonempty, unique CUDA_VISIBLE_DEVICES entries"
+        )
+    if len(bundle_infos) != num_gpus:
+        raise RuntimeError(
+            f"Qwen3.8 placement requires {num_gpus} bundles to match visible GPUs, "
+            f"got {len(bundle_infos)}"
+        )
+    if len({item[1] for item in bundle_infos}) != 1:
+        raise RuntimeError("Qwen3.8 placement must resolve to exactly one node")
+    raw_id_kinds = {
+        "numeric" if str(info[2]).replace(".0", "", 1).isdigit() else "uuid"
+        for info in bundle_infos
+    }
+    if len(raw_id_kinds) != 1:
+        raise RuntimeError("Qwen3.8 placement cannot mix numeric GPU ids and UUIDs")
+    with_ordinals = [
+        (_qwen38_local_gpu_ordinal(info[2], visible_devices), info)
+        for info in bundle_infos
+    ]
+    observed_ordinals = sorted(ordinal for ordinal, _ in with_ordinals)
+    if observed_ordinals != list(range(num_gpus)):
+        raise RuntimeError(
+            f"Qwen3.8 placement must cover local GPU ordinals 0..{num_gpus - 1} exactly: "
+            f"{observed_ordinals}"
+        )
+    return [info for _, info in sorted(with_ordinals, key=lambda item: item[0])]
+
+
+def _create_placement_group(
+    num_gpus,
+    *,
+    phased_gpu_verifier=False,
+    require_local_gpu_order=False,
+):
+    """Create a placement group with the specified number of GPUs."""
+    bundles, strategy = _placement_group_bundle_spec(
+        num_gpus,
+        phased_gpu_verifier=phased_gpu_verifier,
+    )
+    pg = placement_group(bundles, strategy=strategy)
+    num_bundles = len(bundles)
+    logger.info(
+        "Requesting placement group bundles: count=%s, per_bundle={GPU:1, CPU:%s}, available=%s",
+        num_bundles,
+        bundles[0]["CPU"] if bundles else 0,
+        ray.available_resources(),
+    )
+    timeout_s = int(os.environ.get("SLIME_PG_WAIT_TIMEOUT_S", "300"))
+    poll_s = int(os.environ.get("SLIME_PG_WAIT_POLL_S", "10"))
+    wait_s = 0
+    ready_ref = pg.ready()
+    while True:
+        done, _ = ray.wait([ready_ref], timeout=poll_s)
+        if done:
+            break
+        wait_s += poll_s
+        logger.warning(
+            "Placement group still pending after %ss (need %s GPU bundles). available=%s cluster=%s",
+            wait_s,
+            num_gpus,
+            ray.available_resources(),
+            ray.cluster_resources(),
+        )
+        if wait_s >= timeout_s:
+            raise TimeoutError(
+                "Timed out waiting for placement group readiness after "
+                f"{timeout_s}s. Need {num_gpus} GPU bundles. "
+                f"available={ray.available_resources()} cluster={ray.cluster_resources()}"
+            )
+    # use info actor to get the GPU id
+    info_actors = []
+    for i in range(num_bundles):
+        info_actors.append(
+            InfoActor.options(
+                scheduling_strategy=PlacementGroupSchedulingStrategy(
+                    placement_group=pg,
+                    placement_group_bundle_index=i,
+                )
+            ).remote()
+        )
+    gpu_ids = ray.get([actor.get_ip_and_gpu_id.remote() for actor in info_actors])
+    for actor in info_actors:
+        ray.kill(actor)
+
+    bundle_infos = [(i, gpu_ids[i][0], gpu_ids[i][1]) for i in range(num_bundles)]
+    if require_local_gpu_order:
+        visible_devices = [
+            token.strip()
+            for token in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")
+            if token.strip()
+        ]
+        sorted_bundle_infos = _order_qwen38_bundle_infos(
+            bundle_infos,
+            visible_devices,
+        )
+    else:
+        sorted_bundle_infos = sorted(bundle_infos, key=sort_key)
+    pg_reordered_bundle_indices = [info[0] for info in sorted_bundle_infos]
+    # Map from logical index -> physical GPU ID
+    pg_reordered_gpu_ids = [gpu_ids[info[0]][1] for info in sorted_bundle_infos]
+
+    for i in range(num_bundles):
+        actual_bundle_index = pg_reordered_bundle_indices[i]
+        logger.info(
+            f"  bundle {i:4}, actual_bundle_index: {actual_bundle_index:4}, "
+            f"node: {gpu_ids[actual_bundle_index][0]}, gpu: {gpu_ids[actual_bundle_index][1]}"
+        )
+
+    placement_node_ids = {str(item[2]) for item in gpu_ids}
+    placement_node_id = next(iter(placement_node_ids)) if len(placement_node_ids) == 1 else None
+    if phased_gpu_verifier and placement_node_id is None:
+        raise RuntimeError(
+            "phased GPU verifier placement group must resolve to exactly one node"
+        )
+
+    return pg, pg_reordered_bundle_indices, pg_reordered_gpu_ids, placement_node_id
+
+
+def create_placement_groups(args):
+    """Create placement groups for actor and rollout engines."""
+
+    num_gpus = 0
+    if args.debug_train_only:
+        num_gpus = args.actor_num_nodes * args.actor_num_gpus_per_node
+        rollout_offset = 0
+        if args.use_critic:
+            num_gpus += args.critic_num_nodes * args.critic_num_gpus_per_node
+            critic_offset = args.actor_num_nodes * args.actor_num_gpus_per_node
+    elif args.debug_rollout_only:
+        num_gpus = args.rollout_num_gpus
+        rollout_offset = 0
+    elif args.colocate:
+        num_gpus = args.actor_num_nodes * args.actor_num_gpus_per_node
+        rollout_offset = 0
+        if args.use_critic:
+            num_gpus += args.critic_num_nodes * args.critic_num_gpus_per_node
+            critic_offset = args.actor_num_nodes * args.actor_num_gpus_per_node
+    else:
+        num_gpus = args.actor_num_nodes * args.actor_num_gpus_per_node + args.rollout_num_gpus
+        rollout_offset = args.actor_num_nodes * args.actor_num_gpus_per_node
+        if args.use_critic:
+            num_gpus += args.critic_num_nodes * args.critic_num_gpus_per_node
+            critic_offset = args.actor_num_nodes * args.actor_num_gpus_per_node
+            rollout_offset += args.critic_num_nodes * args.critic_num_gpus_per_node
+
+    logger.info(f"Creating placement group with {num_gpus} GPUs...")
+    phased_gpu_verifier = bool(getattr(args, "tt_gpu_phased_verifier", False))
+    require_local_gpu_order = (
+        getattr(args, "custom_model_provider_path", None)
+        == QWEN38_27B_PROVIDER_PATH
+    )
+    (
+        pg,
+        actor_pg_reordered_bundle_indices,
+        actor_pg_reordered_gpu_ids,
+        placement_node_id,
+    ) = _create_placement_group(
+        num_gpus,
+        phased_gpu_verifier=phased_gpu_verifier,
+        require_local_gpu_order=require_local_gpu_order,
+    )
+    logger.info(f"Created placement group with {num_gpus} GPUs...")
+
+    rollout_pg_reordered_bundle_indices = actor_pg_reordered_bundle_indices[rollout_offset:]
+    rollout_pg_reordered_gpu_ids = actor_pg_reordered_gpu_ids[rollout_offset:]
+    if args.use_critic:
+        critic_pg_reordered_bundle_indices = actor_pg_reordered_bundle_indices[critic_offset:]
+        critic_pg_reordered_gpu_ids = actor_pg_reordered_gpu_ids[critic_offset:]
+
+    return {
+        "actor": (pg, actor_pg_reordered_bundle_indices, actor_pg_reordered_gpu_ids),
+        "critic": (pg, critic_pg_reordered_bundle_indices, critic_pg_reordered_gpu_ids) if args.use_critic else None,
+        "rollout": (pg, rollout_pg_reordered_bundle_indices, rollout_pg_reordered_gpu_ids),
+        "node_id": placement_node_id,
+    }
+
+
+def allocate_train_group(args, num_nodes, num_gpus_per_node, pg):
+    return RayTrainGroup(
+        args=args,
+        num_nodes=num_nodes,
+        num_gpus_per_node=num_gpus_per_node,
+        pg=pg,
+        num_gpus_per_actor=0.4,
+    )
+
+
+def create_training_models(args, pgs, rollout_manager):
+    actor_model = allocate_train_group(
+        args=args,
+        num_nodes=args.actor_num_nodes,
+        num_gpus_per_node=args.actor_num_gpus_per_node,
+        pg=pgs["actor"],
+    )
+    if args.use_critic:
+        critic_model = allocate_train_group(
+            args=args,
+            num_nodes=args.critic_num_nodes,
+            num_gpus_per_node=args.critic_num_gpus_per_node,
+            pg=pgs["critic"],
+        )
+        critic_init_handle = critic_model.async_init(args, role="critic", with_ref=False)
+    else:
+        critic_model = None
+
+    start_rollout_ids = ray.get(
+        actor_model.async_init(
+            args,
+            role="actor",
+            with_ref=args.kl_coef != 0 or args.use_kl_loss,
+            with_opd_teacher=args.use_opd and args.opd_type == "megatron",
+        )
+    )
+
+    assert len(set(start_rollout_ids)) == 1
+    if getattr(args, "tt_resume_checkpoint", None):
+        expected_start = args.tt_resume_rollout_id + 1
+        if start_rollout_ids[0] != expected_start or args.start_rollout_id != expected_start:
+            raise RuntimeError("TT model ranks did not restore the committed rollout boundary")
+    if args.start_rollout_id is None:
+        args.start_rollout_id = start_rollout_ids[0]
+
+    if args.use_critic:
+        ray.get(critic_init_handle)
+        actor_model.connect(critic_model)
+
+    actor_model.set_rollout_manager(rollout_manager)
+    if getattr(args, "tt_resume_checkpoint", None):
+        restored_rollout_id = ray.get(rollout_manager.load.remote(args.tt_resume_rollout_id))
+        if restored_rollout_id != args.tt_resume_rollout_id:
+            raise RuntimeError("TT search checkpoint disagrees with the restored model checkpoint")
+    elif args.rollout_global_dataset:
+        ray.get(rollout_manager.load.remote(args.start_rollout_id - 1))
+    elif getattr(args, "evolving_gym", False):
+        detected_rollout_id = ray.get(rollout_manager.load.remote(args.start_rollout_id - 1))
+        # Continue from latest detected database checkpoint for inference-only resume.
+        if detected_rollout_id is not None and getattr(args, "debug_rollout_only", False):
+            args.start_rollout_id = detected_rollout_id + 1
+            logger.info(f"[DEBUG-ROLLOUT-ONLY] Resuming from rollout_id={args.start_rollout_id}")
+    else:
+        raise AssertionError("None of args.rollout_global_dataset or args.evolving_gym is set.")
+
+    return actor_model, critic_model
+
+
+def create_rollout_manager(args, pg, node_id=None, *, skip_initial_offload=False):
+    options = {
+        "num_cpus": 1,
+        "num_gpus": 0,
+    }
+    manager_env = {}
+    if (
+        getattr(args, "custom_model_provider_path", None)
+        == QWEN38_27B_PROVIDER_PATH
+    ):
+        # Ray 2.55 clears CUDA_VISIBLE_DEVICES for num_gpus=0 actors unless
+        # this flag is present.  The Qwen3.8 manager needs the job's full
+        # eight-GPU identity map to place four TP2 rollout engines at 0/2/4/6.
+        manager_env["RAY_EXPERIMENTAL_NOSET_CUDA_VISIBLE_DEVICES"] = "1"
+    if getattr(args, "tt_gpu_phased_verifier", False):
+        if not node_id:
+            raise RuntimeError("phased GPU verifier requires a resolved placement-group node_id")
+        phased_port_env = {
+            key: os.environ.get(key, "")
+            for key in (
+                "TT_GPU_PHASED_APP_PORT_MIN",
+                "TT_GPU_PHASED_APP_PORT_MAX",
+            )
+        }
+        if any(not value for value in phased_port_env.values()):
+            raise RuntimeError(
+                "phased rollout manager requires the job-scoped application "
+                "port lease"
+            )
+        manager_env.update(phased_port_env)
+        options["scheduling_strategy"] = NodeAffinitySchedulingStrategy(
+            node_id=str(node_id),
+            soft=False,
+        )
+    if manager_env:
+        options["runtime_env"] = {"env_vars": manager_env}
+    rollout_manager = RolloutManager.options(**options).remote(args, pg)
+
+    # calculate num_rollout from num_epoch
+    num_rollout_per_epoch = None
+    if args.num_rollout is None:
+        num_rollout_per_epoch = ray.get(rollout_manager.get_num_rollout_per_epoch.remote())
+        args.num_rollout = num_rollout_per_epoch * args.num_epoch
+    assert args.num_rollout > 0
+
+    if args.check_weight_update_equal:
+        ray.get(rollout_manager.check_weights.remote(action="snapshot"))
+        ray.get(rollout_manager.check_weights.remote(action="reset_tensors"))
+
+    # Frozen-model search keeps the initial serving weights resident.
+    if not skip_initial_offload and args.offload_rollout and not getattr(
+        args,
+        "tt_gpu_phased_verifier",
+        False,
+    ):
+        ray.get(rollout_manager.offload.remote())
+
+    return rollout_manager, num_rollout_per_epoch
